@@ -12,7 +12,7 @@ export default async function StudentHome(props: PageProps<"/student">) {
   const { profile, supabase } = await requireRole("student");
 
   const today = moscowDay();
-  const [{ data: assignments }, { data: submissions }, { data: marks }, { data: topics }, notesRes, daysRes] = await Promise.all([
+  const [{ data: assignments, error: aErr }, { data: submissions, error: sErr }, { data: marks, error: mErr }, { data: topics, error: tErr }, notesRes, daysRes] = await Promise.all([
     supabase.from("assignments").select("*").order("created_at", { ascending: false }),
     supabase.from("submissions").select("*").eq("student_id", profile.id),
     // RLS отдаёт ученику только пометки к его собственным работам.
@@ -32,6 +32,9 @@ export default async function StudentHome(props: PageProps<"/student">) {
   const titleById = new Map(list.map((a) => [a.id, a.title]));
   const b = bucketAssignments(list, subByAssignment);
   const returned = b.todo.filter((a) => subByAssignment.get(a.id)?.status === "returned").length;
+  if (aErr || sErr || mErr || tErr) {
+    return <><Header profile={profile} /><main><p role="alert">Не удалось загрузить данные. Обновите страницу.</p></main></>;
+  }
   const mistakes = (marks ?? []) as unknown as MistakeRow[];
   const notes = (notesRes.data ?? []) as Note[];
   const kindFilter = typeof kind === "string" && isNoteKind(kind) ? kind : null;

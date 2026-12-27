@@ -1,0 +1,29 @@
+name: Isolated writing demo
+on:
+  push:
+    branches: ["demo/isolated-notebook"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm install --prefix demo --no-audit --no-fund
+      - run: demo/node_modules/.bin/playwright install --with-deps chromium
+      - run: node demo/run.mjs --test

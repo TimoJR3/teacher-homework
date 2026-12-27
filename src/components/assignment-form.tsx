@@ -76,10 +76,10 @@ export function AssignmentForm({
               </label>
             );
           })}
-          <small className="muted">Если никого не отметить, задание получат все ученики.</small>
+          <small className="muted">Выберите хотя бы одного ученика.</small>
         </fieldset>
-      ) : null}
-      <SubmitButton className="btn primary" pendingText="Сохраняю…">
+      ) : <p role="status">Нет доступных учеников.</p>}
+      <SubmitButton disabled={!students.length} className="btn primary" pendingText="Сохраняю…">
         {assignment ? "Сохранить" : "Создать"}
       </SubmitButton>
     </form>

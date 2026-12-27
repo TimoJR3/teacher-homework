@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorText } from "@/lib/auth-errors";
 import { dueAtFromInput } from "@/lib/format";
-import { isValidRange, overlaps } from "@/lib/text";
+import { checkedQuote } from "@/lib/review";
+import { overlaps } from "@/lib/text";
 import { isNoteKind } from "@/lib/types";
 import { MATERIALS_BUCKET } from "@/lib/materials";
 import { parsePages } from "@/lib/books";
@@ -42,35 +42,8 @@ export async function signIn(form: FormData) {
   redirect("/");
 }
 
-export async function signUp(form: FormData) {
-  const role = str(form, "role") === "teacher" ? "teacher" : "student";
-  const page = `/signup/${role}`;
-  const supabase = await createClient();
-  const password = str(form, "password");
-  if (password.length < 8) fail(page, "Пароль должен быть не короче 8 символов.");
-
-  tooLong(page, str(form, "full_name"), LIMITS.fullName, "Имя");
-  const data: Record<string, string> = { full_name: str(form, "full_name") };
-  if (role === "teacher") {
-    const code = str(form, "teacher_code");
-    // Та же проверка есть в базе при создании аккаунта; здесь она нужна, чтобы показать понятную ошибку.
-    const { data: ok } = await supabase.rpc("teacher_code_ok", { p_code: code });
-    if (!code || ok !== true) fail(page, "Неверный код преподавателя. Уточните его у того, кто ведёт сайт.");
-    data.teacher_code = code;
-  }
-
-  // Ссылка из письма с подтверждением почты ведёт обратно на этот сайт.
-  const origin = (await headers()).get("origin");
-  const { data: result, error } = await supabase.auth.signUp({
-    email: str(form, "email"),
-    password,
-    options: { data, ...(origin ? { emailRedirectTo: `${origin}/auth/confirm` } : {}) },
-  });
-  if (error) fail(page, authErrorText(error, "signup"));
-  if (!result.session) {
-    fail("/login", "Проверьте почту и подтвердите адрес, затем войдите.");
-  }
-  redirect("/");
+export async function signUp() {
+  fail("/login", "В демо доступны только тестовые аккаунты.");
 }
 
 export async function signOut() {
@@ -88,7 +61,7 @@ function assignmentFields(form: FormData) {
     p_title: str(form, "title"),
     p_description: str(form, "description"),
     p_due_at: dueAtFromInput(str(form, "due")),
-    // Никто не отмечен — задание для всех учеников.
+    // В изолированной версии выбираем адресатов явно.
     p_student_ids: form.getAll("student_ids").filter((v): v is string => typeof v === "string" && v !== ""),
   };
 }
@@ -96,6 +69,7 @@ function assignmentFields(form: FormData) {
 export async function createAssignment(form: FormData) {
   const { supabase } = await requireRole("teacher");
   const fields = assignmentFields(form);
+  if (!fields.p_student_ids.length) fail("/teacher", "Выберите ученика для задания.");
   if (!fields.p_title) fail("/teacher", "Укажите название задания.");
   tooLong("/teacher", fields.p_title, LIMITS.title, "Название");
   tooLong("/teacher", fields.p_description, LIMITS.description, "Описание задания");
@@ -117,6 +91,7 @@ export async function updateAssignment(assignmentId: string, form: FormData) {
   const { supabase } = await requireRole("teacher");
   const path = `/teacher/assignments/${assignmentId}`;
   const fields = assignmentFields(form);
+  if (!fields.p_student_ids.length) fail(path, "Выберите ученика для задания.");
   if (!fields.p_title) fail(path, "Укажите название задания.");
   tooLong(path, fields.p_title, LIMITS.title, "Название");
   tooLong(path, fields.p_description, LIMITS.description, "Описание задания");
@@ -243,8 +218,6 @@ export async function removeBookPage(assignmentId: string, bookId: string, page:
 export async function addMark(submissionId: string, form: FormData) {
   const { supabase } = await requireRole("teacher");
   const path = `/teacher/submissions/${submissionId}`;
-  const start = Number(str(form, "start"));
-  const end = Number(str(form, "end"));
   const topicId = str(form, "topic_id");
   if (!topicId) fail(path, "Выберите тему ошибки.");
   tooLong(path, str(form, "comment"), LIMITS.comment, "Комментарий");
@@ -255,8 +228,10 @@ export async function addMark(submissionId: string, form: FormData) {
     .eq("id", submissionId)
     .single();
   if (!sub) fail(path, "Работа не найдена.");
-  if (!isValidRange(sub.body, { start, end })) fail(path, "Выделите фрагмент текста заново.");
+  const range = checkedQuote(sub.body, str(form, "start"), str(form, "end"), str(form, "quote"));
+  if (!range) fail(path, "Выделите фрагмент текста заново.");
 
+  const { start, end, quote } = range;
   const { data: existing } = await supabase
     .from("marks")
     .select("start_offset, end_offset")
@@ -270,7 +245,7 @@ export async function addMark(submissionId: string, form: FormData) {
     submission_id: submissionId,
     start_offset: start,
     end_offset: end,
-    quote: sub.body.slice(start, end),
+    quote,
     topic_id: topicId,
     comment: str(form, "comment"),
   });
@@ -303,7 +278,7 @@ export async function reviewSubmission(submissionId: string, decision: "returned
   const { error } = await supabase
     .from("submissions")
     .update({ status: decision })
-    .eq("id", submissionId);
+    .eq("id", submissionId).select("id").single();
   if (error) fail(path, `Статус не изменён: ${error.message}`);
   revalidatePath("/teacher");
   revalidatePath(path);
@@ -408,15 +383,13 @@ export async function sendFixes(assignmentId: string, submissionId: string, form
   if (fixes.some((f) => !f.fix)) fail(path, "Напишите исправление к каждой пометке.");
   for (const f of fixes) tooLong(path, f.fix, LIMITS.fix, "Исправление");
 
-  for (const f of fixes) {
-    const { error } = await supabase.from("marks").update({ student_fix: f.fix }).eq("id", f.id);
-    if (error) fail(path, `Исправление не сохранено: ${error.message}`);
-  }
-  const { error } = await supabase
-    .from("submissions")
-    .update({ status: "fixed" })
-    .eq("id", submissionId);
-  if (error) fail(path, `Работа не отправлена: ${error.message}`);
+  if (!fixes.length) fail(path, "Нет доступных пометок. Обновите страницу.");
+  const { error } = await supabase.rpc("submit_demo_fixes", {
+    p_assignment: assignmentId,
+    p_submission: submissionId,
+    p_fixes: Object.fromEntries(fixes.map(f => [f.id, f.fix])),
+  });
+  if (error) fail(path, "Исправления не отправлены. Проверьте статус работы и повторите попытку.");
   await touchStudyDay(supabase);
   revalidatePath(path);
   revalidatePath("/student");

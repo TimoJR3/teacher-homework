@@ -11,12 +11,15 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
   const { error } = await props.searchParams;
   const { profile, supabase } = await requireRole("teacher");
 
-  const [{ data: assignments }, { data: submissions }, { data: students }, { data: recipientRows }] = await Promise.all([
+  const [{ data: assignments, error: aErr }, { data: submissions, error: sErr }, { data: students, error: pErr }, { data: recipientRows, error: rErr }] = await Promise.all([
     supabase.from("assignments").select("*").order("created_at", { ascending: false }),
     supabase.from("submissions").select("*").order("updated_at", { ascending: false }),
     supabase.from("profiles").select("id, email, full_name, role").eq("role", "student").order("full_name"),
     supabase.from("assignment_students").select("assignment_id, student_id"),
   ]);
+  if (aErr || sErr || pErr || rErr) {
+    return <><Header profile={profile} /><main><p role="alert">Не удалось загрузить задания и учеников. Обновите страницу.</p></main></>;
+  }
   const recipients = recipientsByAssignment((recipientRows ?? []) as AssignmentStudent[]);
   const forWhom = (id: string) => {
     const list = recipients.get(id);
@@ -73,7 +76,7 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
               ))}
             </div>
           ) : (
-            <p className="muted">Заданий пока нет. Создайте первое справа.</p>
+            <p className="muted">Заданий пока нет. Заполните форму нового задания.</p>
           )}
         </main>
 
@@ -91,7 +94,7 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
                 ))}
               </ul>
             ) : (
-              <p className="muted small">Пока никто не зарегистрировался. Пришлите ученику ссылку на сайт.</p>
+              <p className="muted small">У этого преподавателя пока нет учеников.</p>
             )}
           </div>
         </aside>

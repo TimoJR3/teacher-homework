@@ -1,16 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export function supabaseEnv() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) {
-    throw new Error(
-      "Не заданы NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Скопируйте .env.example в .env.local и заполните.",
-    );
-  }
-  return { url, key };
-}
+import { demoEnv as supabaseEnv } from "./demo";
+export { supabaseEnv };
 
 export async function createClient() {
   const cookieStore = await cookies();

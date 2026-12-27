@@ -1,0 +1,140 @@
+import { chromium, expect } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import assert from "node:assert/strict";
+
+export async function check({url,api,anon,accounts}) {
+  assert.equal(url,"http://127.0.0.1:3337");
+  assert.equal(api,"http://127.0.0.1:57421");
+  const browser = await chromium.launch();
+  const phrase = "I like apples. She like pears.";
+  const title = "Описание предпочтений";
+  const errors = [];
+  const button = (p,name) => p.getByRole("button",{name,exact:true});
+  async function layout(page) {
+    await page.evaluate(()=>document.fonts.ready);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    expect(await page.locator('input:not([type=hidden]),textarea,select').evaluateAll(
+      nodes=>nodes.filter(n=>n.getClientRects().length && !n.labels?.length && !n.getAttribute("aria-label")).map(n=>n.name)
+    )).toEqual([]);
+  }
+  async function login(who,width) {
+    const context = await browser.newContext({viewport:{width,height:850},reducedMotion:width===320?"reduce":"no-preference"});
+    const page=await context.newPage();
+    page.setDefaultTimeout(12000);
+    page.on("pageerror",error=>errors.push(error.name));
+    await page.goto(url+"/");
+    await expect(page).toHaveURL(url+"/login");
+    await layout(page);
+    await page.locator("#login-email").fill(accounts[who].email);
+    await page.locator("#login-password").fill(accounts[who].password);
+    await button(page,"Войти").click();
+    await expect(page).toHaveURL(url+(/teacher/i.test(who)?"/teacher":"/student"),{timeout:12000});
+    await layout(page);
+    return page;
+  }
+  async function apiSession(name) {
+    const client=createClient(api,anon,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {email,password}=accounts[name];
+    const {error}=await client.auth.signInWithPassword({email,password});
+    assert.ifError(error);
+    return client;
+  }
+  async function hidden(name,aid,sid) {
+    const client=await apiSession(name);
+    for(const [table,key,id] of [["assignments","id",aid],["assignment_students","assignment_id",aid],
+      ["submissions","id",sid],["marks","submission_id",sid],["profiles","id",accounts.student.id]]) {
+      const r=await client.from(table).select("*").eq(key,id);
+      assert.ifError(r.error);
+      assert.equal(r.data.length,0,table+" visible to "+name);
+    }
+    const edit=await client.from("submissions").update({status:"accepted"}).eq("id",sid).select("id");
+    assert.ok(edit.error || edit.data.length===0);
+    if(name==="otherStudent"){
+      const r=await client.from("submissions").insert({assignment_id:aid,body:"unassigned"});
+      assert.ok(r.error);
+    } else {
+      const edit=await client.from("assignments").update({title:"other"}).eq("id",aid).select("id");
+      assert.ok(edit.error || edit.data.length===0);
+      const inject=await client.from("assignment_students").insert({assignment_id:aid,student_id:accounts.otherStudent.id});
+      assert.ok(inject.error);
+    }
+  }
+  try {
+    const t=await login("teacher",1366), s=await login("student",390);
+    await expect(t.getByText("Новых работ нет.")).toBeVisible();
+    await expect(t.locator('input[name=student_ids]')).toHaveCount(1);
+    await s.goto(url+"/student/mistakes");
+    await expect(s.getByText("Ошибок пока нет.")).toBeVisible();
+    await s.goto(url+"/student");
+    await t.locator("#title-new").fill(title);
+    await t.locator("#description-new").fill("Write two sentences in the present simple.");
+    await button(t,"Создать").click();
+    await expect(t.getByRole("alert")).toContainText("Выберите ученика");
+    await t.locator("#title-new").fill(title);
+    await t.locator("#description-new").fill("Write two sentences in the present simple.");
+    await t.locator('input[name=student_ids][value="'+accounts.student.id+'"]').check();
+    await button(t,"Создать").click();
+    await t.waitForURL(/\/teacher\/assignments\/[0-9a-f-]+$/);
+    const aid=t.url().split("/").pop();
+    await s.reload();
+    await s.locator('main a[href="/student/assignments/'+aid+'"]').first().click();
+    await s.locator("#submission-body").fill(phrase);
+    await button(s,"Сдать работу").click();
+    await expect(s.locator("main .s-submitted")).toBeVisible();
+    await t.reload();
+    await t.locator('main a[href^="/teacher/submissions/"]').first().click();
+    await t.waitForURL(/\/teacher\/submissions\/[0-9a-f-]+$/);
+    const sid=t.url().split("/").pop();
+    const likes=t.locator(".essay.teacher").getByRole("button",{name:"like",exact:true});
+    await expect(likes).toHaveCount(2);
+    await likes.nth(1).focus();
+    await likes.nth(1).press("Enter");
+    await expect(t.locator('input[name=start]')).toHaveValue("19");
+    await expect(t.locator('input[name=end]')).toHaveValue("23");
+    await t.locator("#topic_id").selectOption({label:"Present Simple"});
+    await t.locator("#comment").fill("Check the ending after she.");
+    await button(t,"Добавить пометку").click();
+    await expect(t.locator(".marks li")).toHaveCount(1);
+    await button(t,"Вернуть на исправление").click();
+    await expect(t.locator(".s-returned")).toBeVisible();
+    await s.reload();
+    await expect(s.locator(".s-returned")).toBeVisible();
+    await expect(s.locator(".essay a.mk")).toHaveCount(1);
+    assert.equal(await s.locator(".essay > span").first().textContent(),"I like apples. She ");
+    await layout(s);
+    await s.locator('input[name^="fix_"]').fill("likes");
+    await button(s,"Отправить исправления").click();
+    await expect(s.locator(".s-fixed")).toBeVisible();
+    await t.reload();
+    await expect(t.locator(".fix-given")).toContainText("likes");
+    await hidden("otherStudent",aid,sid);
+    await hidden("otherTeacher",aid,sid);
+    await button(t,"Принять").click();
+    await expect(t.locator(".s-accepted")).toBeVisible();
+    for (const page of [s,t]) {
+      await page.reload();
+      await expect(page.locator("main .s-accepted")).toBeVisible();
+      await expect(page.locator(".essay a.mk.done")).toHaveCount(1);
+      await expect(page.locator(".fix-given")).toContainText("likes");
+      await layout(page);
+    }
+    await s.goto(url+"/student/mistakes");
+    await s.locator(".revision > summary").filter({hasText:"Present Simple"}).click();
+    await s.locator(".revision-card > summary").click();
+    await expect(s.locator(".revision-card")).toContainText("likes");
+    await expect(s.locator("main")).not.toContainText("went");
+    await layout(s);
+    const stranger=await login("otherStudent",320), outsider=await login("otherTeacher",1024);
+    for(const [page,path] of [[stranger,"/student/assignments/"+aid],[outsider,"/teacher/assignments/"+aid],[outsider,"/teacher/submissions/"+sid]]){
+      const response=await page.goto(url+path);
+      expect(response.status()).toBeLessThan(500);
+      await expect(page.locator("body")).not.toContainText(title);
+      await expect(page.locator("body")).not.toContainText(phrase);
+      await expect(page.locator('input[name=body],textarea[name=body],.essay')).toHaveCount(0);
+    }
+    await hidden("otherStudent",aid,sid);
+    await hidden("otherTeacher",aid,sid);
+    expect(errors).toEqual([]);
+    console.log("PASS Chromium: four contexts, named recipient, second occurrence, correction, topic, approval, reload, RLS, layout");
+  } finally { await browser.close(); }
+}

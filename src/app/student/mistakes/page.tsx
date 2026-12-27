@@ -3,13 +3,14 @@ import { requireRole } from "@/lib/auth";
 import { formatDate, plural } from "@/lib/format";
 import { MISTAKE_SELECT, type MistakeRow } from "@/lib/student";
 import type { Assignment, Topic } from "@/lib/types";
+import { topicCards } from "@/lib/review";
 import { Header } from "@/components/ui";
 
 // Работа над ошибками: все пометки из проверенных работ, по темам.
 export default async function MistakesPage() {
   const { profile, supabase } = await requireRole("student");
 
-  const [{ data: marks }, { data: topics }, { data: assignments }] = await Promise.all([
+  const [{ data: marks, error: markError }, { data: topics, error: topicError }, { data: assignments, error: assignmentError }] = await Promise.all([
     supabase
       .from("marks")
       .select(MISTAKE_SELECT)
@@ -19,6 +20,9 @@ export default async function MistakesPage() {
     supabase.from("assignments").select("id, title"),
   ]);
 
+  if (markError || topicError || assignmentError) {
+    return <><Header profile={profile} /><main><p role="alert">Не удалось загрузить пометки. Обновите страницу.</p></main></>;
+  }
   const rows = (marks ?? []) as unknown as MistakeRow[];
   const topicById = new Map(((topics ?? []) as Topic[]).map((t) => [t.id, t]));
   const titleById = new Map(((assignments ?? []) as Pick<Assignment, "id" | "title">[]).map((a) => [a.id, a.title]));
@@ -60,6 +64,7 @@ export default async function MistakesPage() {
           <div className="mistake-groups">
             {ordered.map(([topicId, list]) => {
               const t = topicById.get(topicId);
+              const cards = topicCards(topicId, list);
               return (
                 <section key={topicId} className="mistake-group">
                   <header>
@@ -67,6 +72,19 @@ export default async function MistakesPage() {
                     <span className="count num">{list.length}</span>
                   </header>
                   {t?.rule ? <p className="rule">Повторить: {t.rule}</p> : null}
+                  {cards.length > 0 && (
+                    <details className="revision">
+                      <summary>Повторить тему «{t?.name ?? "Без названия"}»</summary>
+                      {cards.map(card => (
+                        <details key={card.id} className="revision-card">
+                          <summary>Как исправить «{card.quote}»?</summary>
+                          {card.hint && <p>{card.hint}</p>}
+                          {card.fix ? <p>{card.accepted ? "Принятое исправление" : "Ваш вариант"} · <b>{card.fix}</b></p>
+                            : <p>Исправление пока не отправлено.</p>}
+                        </details>
+                      ))}
+                    </details>
+                  )}
                   <ul>
                     {list.map((m) => (
                       <li key={m.id}>

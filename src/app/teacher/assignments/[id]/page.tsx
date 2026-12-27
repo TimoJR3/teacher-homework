@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { addBookPages, deleteAssignment, updateAssignment } from "@/app/actions";
+import { deleteAssignment, updateAssignment } from "@/app/actions";
 import { requireRole } from "@/lib/auth";
 import { displayName, formatDate } from "@/lib/format";
 import type { Assignment, Profile, Submission } from "@/lib/types";
 import { ErrorBanner, Header, StatusPill } from "@/components/ui";
 import { AssignmentForm } from "@/components/assignment-form";
-import { BookPagesForm, loadMaterials, Materials } from "@/components/materials";
-import { MaterialUpload } from "@/components/material-upload";
 import { SubmitButton } from "@/components/submit-button";
 
 export default async function AssignmentPage(props: PageProps<"/teacher/assignments/[id]">) {
@@ -19,11 +17,10 @@ export default async function AssignmentPage(props: PageProps<"/teacher/assignme
   if (!assignment) notFound();
   const a = assignment as Assignment;
 
-  const [{ data: students }, { data: recipientRows }, { data: submissions }, materials] = await Promise.all([
+  const [{ data: students }, { data: recipientRows }, { data: submissions }] = await Promise.all([
     supabase.from("profiles").select("id, email, full_name, role").eq("role", "student").order("full_name"),
     supabase.from("assignment_students").select("student_id").eq("assignment_id", id),
     supabase.from("submissions").select("*").eq("assignment_id", id),
-    loadMaterials(supabase, id),
   ]);
 
   const allStudents = (students ?? []) as Profile[];
@@ -49,25 +46,7 @@ export default async function AssignmentPage(props: PageProps<"/teacher/assignme
           </div>
           {a.description ? <p style={{ whiteSpace: "pre-wrap" }}>{a.description}</p> : null}
 
-          <section className="stack material-box">
-            <h2>Материалы</h2>
-            {a.textbook || materials.items.length || materials.bookPages.length ? (
-              <Materials
-                textbook={a.textbook}
-                items={materials.items}
-                bookPages={materials.bookPages}
-                assignmentId={a.id}
-                editable
-              />
-            ) : (
-              <p className="muted small">
-                Добавьте страницы из учебника или прикрепите свои файлы. Ученик увидит их на странице задания.
-              </p>
-            )}
-            {materials.failed ? <p className="upload-error small">Не удалось загрузить список материалов.</p> : null}
-            <BookPagesForm books={materials.books} assignmentId={a.id} action={addBookPages.bind(null, a.id)} />
-            <MaterialUpload assignmentId={a.id} />
-          </section>
+          {a.textbook ? <p>{a.textbook}</p> : null}
 
           <h2>
             Сдали {subs.length} из {assigned.length}

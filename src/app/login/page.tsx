@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { signIn } from "@/app/actions";
 import { ErrorBanner } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -7,8 +6,9 @@ export default async function LoginPage(props: PageProps<"/login">) {
   const { error, confirmed } = await props.searchParams;
   return (
     <main className="stack auth">
+      <p className="demo-label">Закрытое демо</p>
       <h1>Тетрадь с пометками</h1>
-      <p className="muted">Задания, проверка работ и темы, которые стоит повторить.</p>
+      <p className="muted">Войдите с тестовой почтой и паролем. Для второго кабинета откройте отдельный профиль браузера.</p>
       <ErrorBanner error={error} />
       {confirmed ? (
         <p className="notice" role="status">
@@ -31,19 +31,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
         </SubmitButton>
       </form>
 
-      <section className="stack">
-        <h2>Ещё нет аккаунта?</h2>
-        <div className="list">
-          <Link href="/signup/student">
-            <span>Я ученик</span>
-            <small>Сдавать задания и исправлять ошибки</small>
-          </Link>
-          <Link href="/signup/teacher">
-            <span>Я преподаватель</span>
-            <small>Давать задания и проверять работы. Нужен код преподавателя</small>
-          </Link>
-        </div>
-      </section>
+      <p className="muted small">Используйте только вымышленные данные.</p>
     </main>
   );
 }

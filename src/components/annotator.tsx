@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { overlaps, tokenize } from "@/lib/text";
+import { pickedRange } from "@/lib/review";
 import type { Mark, Topic } from "@/lib/types";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -22,13 +23,7 @@ export function Annotator({ body, marks, topics, action }: Props) {
   const markIndexAt = (start: number, end: number) =>
     marks.findIndex((m) => overlaps({ start, end }, { start: m.start_offset, end: m.end_offset }));
 
-  const range =
-    first === null
-      ? null
-      : {
-          start: tokens[Math.min(first, last ?? first)].start,
-          end: tokens[Math.max(first, last ?? first)].end,
-        };
+  const range = first === null ? null : pickedRange(tokens, first, last ?? first);
 
   function pick(i: number) {
     const t = tokens[i];
@@ -74,6 +69,9 @@ export function Annotator({ body, marks, topics, action }: Props) {
               key={i}
               type="button"
               className={`w${selected ? " sel" : ""}`}
+              aria-pressed={selected}
+              aria-description={`Позиция ${t.start + 1} в тексте`}
+              data-offset={t.start}
               onClick={() => pick(i)}
             >
               {t.text}
@@ -84,12 +82,13 @@ export function Annotator({ body, marks, topics, action }: Props) {
 
       {range ? (
         <form action={action} className="panel">
-          <p className="eyebrow">Новая пометка: «{body.slice(range.start, range.end)}»</p>
+          <p className="eyebrow" role="status">Новая пометка «{body.slice(range.start, range.end)}»</p>
           {last === null ? (
             <p className="muted small">
               Если ошибка из нескольких слов, нажмите на последнее слово. Иначе заполните форму.
             </p>
           ) : null}
+          <input type="hidden" name="quote" value={body.slice(range.start, range.end)} />
           <input type="hidden" name="start" value={range.start} />
           <input type="hidden" name="end" value={range.end} />
           <label>

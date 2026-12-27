@@ -406,3 +406,38 @@ ins { color: var(--stamp-green); text-decoration: none; font: 700 22px/1 var(--h
   .ink { width: 32px; height: 32px; }
   .inks { gap: 10px; }
 }
+
+/* Paper and sage palette for the isolated writing exercise. */
+:root {
+  --desk:#f4f2e9; --ink:#243c34; --muted:#4e6058; --faint:#5c6963;
+  --card:#fffef9; --card-dim:#f6f5ed; --pen:#aa4439; --blue-ink:#28534c;
+  --sticky-yellow:#f6f0db; --sticky-pink:#f9e8e5; --sticky-blue:#e5eff1; --sticky-green:#e4eee4;
+  --sel:#ecd99b; --shadow:0 1px 3px #24463714; --shadow-lift:0 4px 16px #24463712;
+  --hand:var(--serif);
+}
+.wrap, .cols, .stack, .panel, .essay, .list > *, .row > *, .topbar > * { min-width:0; overflow-wrap:anywhere; }
+.pill, .topics, .streak, .marks li:nth-child(n), .list > :nth-child(n), .notes li:nth-child(n), .fc-card { transform:none; }
+.wrap .panel, .essay, .topics, .marks li, .list > *, .revision { border-radius:12px; }
+.essay.teacher .w { max-width:100%; overflow-wrap:anywhere; white-space:normal; }
+.essay.teacher .w[aria-pressed=true] { outline:1px solid #735719; }
+.essay.teacher .w:focus-visible, :focus-visible { outline:3px solid #215d50; outline-offset:3px; }
+.demo-label { color:#405b4f; font-weight:700; margin:0; }
+.auth { margin-top:clamp(22px,9vh,110px); background:#fffef9; padding:clamp(16px,4vw,38px);
+  border-radius:8px 20px 20px 8px; border-inline-start:7px solid #99b9a3; box-shadow:var(--shadow-lift); }
+.auth .panel { padding:0; box-shadow:none; }
+.auth form .btn.primary { background:#3e6554; color:white; min-height:46px; }
+.revision { background:#edf3eb; padding:8px 16px; margin:14px 0; }
+.revision summary { cursor:pointer; min-height:44px; padding:10px 0; font-weight:bold; }
+.revision-card { border-top:1px solid #bbcabc; padding-bottom:6px; }
+@media(max-width:680px) {
+  .wrap { padding-inline:14px; gap:18px; }
+  .cols { grid-template-columns:minmax(0,1fr); }
+  .topbar, .row { flex-wrap:wrap; }
+  .essay { padding:16px; }
+  .panel { padding:16px; }
+  input,select,textarea { font-size:16px; min-width:0; max-width:100%; }
+  .btn { min-height:44px; white-space:normal; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}

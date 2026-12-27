@@ -10,15 +10,11 @@ import { NavLinks } from "@/components/nav-links";
 const NAV = {
   teacher: [
     { href: "/teacher", label: "Работы" },
-    { href: "/teacher/boards", label: "Доска" },
-    { href: "/teacher/books", label: "Учебники" },
-    { href: "/teacher/topics", label: "Темы ошибок" },
   ],
   student: [
     { href: "/student", label: "Главная" },
-    { href: "/student/boards", label: "Доска" },
     { href: "/student/mistakes", label: "Мои ошибки" },
-    { href: "/student/cards", label: "Карточки" },
+    { href: "/student/cards", label: "Словарь" },
     { href: "/student#notebook", label: "Блокнот" },
   ],
 };
