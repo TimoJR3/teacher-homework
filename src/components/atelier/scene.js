@@ -275,6 +275,17 @@ export function createScene(stage) {
    if(flip){coverMotion();leafMotion()}else{leafMotion();coverMotion()}
   }
 
+  // Bound the pixel work during the swing, especially on high-DPI displays.
+  // The HTML form and all CSS dimensions stay at native resolution.
+  let moving = false;
+  function setResolution() {
+    const maxWidth = moving ? 900 : 1550;
+    const density = Math.min(window.devicePixelRatio || 1, 2, maxWidth / w);
+    const width = Math.round(w * density), height = Math.round(h * density);
+    if (stage.width !== width) stage.width = width;
+    if (stage.height !== height) stage.height = height;
+  }
+
   let requested = tone;
   return {
     ready: loaded.then(([ok]) => {
@@ -301,9 +312,7 @@ export function createScene(stage) {
       if (!w || !h) return;
       compact = w < 715;
       if (!compact && !desk) paintStationery();
-      const density = Math.min(window.devicePixelRatio || 1, 2, 1550 / w);
-      stage.width = Math.round(w * density);
-      stage.height = Math.round(h * density);
+      setResolution();
       scale = compact ? Math.min(w/520,h/700) : Math.min(w/1030,h/700);
       const style = stage.parentElement.style;
       style.setProperty("--page-width", Math.min(358,scale*334)+"px");
@@ -312,6 +321,11 @@ export function createScene(stage) {
     },
     render(sample) {
       frame = sample;
+      const inMotion = sample > 1 && sample < animation.length - 2;
+      if (moving !== inMotion) {
+        moving = inMotion;
+        setResolution();
+      }
       draw();
     },
     last: animation.length-1

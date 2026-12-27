@@ -76,7 +76,7 @@ export async function checkBook(page,width) {
       const rect=form.getBoundingClientRect();
       const state=book.dataset.state;
       if(state==="opening" || state==="open"){
-        window.samples.push([t,Number(book.dataset.frame),rect.x,rect.y,Number(getComputedStyle(form).opacity)]);
+        window.samples.push([t,Number(book.dataset.frame),rect.x,rect.y,Number(getComputedStyle(form).opacity),book.querySelector('canvas').width]);
       }
       if(state!=="open" || window.samples.at(-1)?.[4]<1) requestAnimationFrame(watch);
       else book.dataset.sampled="true";
@@ -92,6 +92,11 @@ export async function checkBook(page,width) {
   const gaps=samples.slice(1).map(([t],i)=>t-samples[i][0]);
   assert.ok(samples.length>12);
   assert.equal(samples.at(-1)[1],69);
+  assert.equal(samples[0][5],samples.at(-1)[5]);
+  if(desktop) {
+    assert.ok(samples.at(-1)[5]>=1200);
+    assert.ok(samples.filter(s=>s[1]>=10 && s[1]<=55).every(s=>s[5]<=900));
+  }
   assert.ok(samples.slice(1).every(([,f,x,y,opacity],i)=>
     f>=samples[i][1] && Math.abs(x-samples[0][2])<.5 && Math.abs(y-samples[0][3])<.5 &&
     (f===69 || opacity===0) && opacity>=samples[i][4]));
