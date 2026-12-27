@@ -558,3 +558,21 @@ input[type=checkbox] { accent-color:#39674d; }
   .tally:has(> :nth-child(3):last-child) dt { font-size:13px; }
   .mistake-group .comment { font:17px/1.35 var(--serif); }
 }
+
+.streak { max-width:420px; }
+.streak-num { min-width:max-content; }
+.streak-num span { white-space:nowrap; overflow-wrap:normal; }
+.streak-num b { font-size:38px; }
+@media (min-width:1060px) {
+  .hello:has(.streak) { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px 30px; }
+  .hello .streak { grid-row:1 / span 2; grid-column:2; align-self:center; }
+  .hello:has(.streak) .tally { width:fit-content; max-width:100%; }
+}
+.note-new,.notes-empty { border:1px solid #d6dfd3; border-radius:13px; box-shadow:var(--shadow); }
+.notes-empty { background:var(--card); padding:20px; }
+.notebook h2 { font-size:clamp(23px,2.4vw,30px); }
+.notebook .tabs a { display:flex; align-items:center; justify-content:center; min-height:44px; border-radius:8px; }
+@media(max-width:530px) {
+  .notebook .tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+  .streak { max-width:100%; }
+}

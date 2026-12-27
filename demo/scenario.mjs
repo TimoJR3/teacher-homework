@@ -131,6 +131,9 @@ export async function check({url,api,anon,accounts}) {
     await shot(s,"10-student");
     await s.setViewportSize({width:1280,height:850});
     await layout(s);
+    const streak = s.locator(".streak-num span");
+    await expect(streak).toBeVisible();
+    expect(await streak.evaluate(el=>el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(2.1);
     await shot(s,"16-student-desktop");
     await s.setViewportSize({width:390,height:850});
     await s.locator('main a[href="/student/assignments/'+aid+'"]').first().click();

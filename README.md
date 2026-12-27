@@ -9,6 +9,6 @@ npm ci
 node demo/run.mjs
 ```
 
-Понадобятся Node.js 22.18+ или 24, Docker и Supabase CLI 2.x. Откройте адрес, который напечатает скрипт, в двух разных профилях браузера.
+Понадобятся Node.js 22.18+ или 24, Docker и Supabase CLI 3.8.0. Откройте адрес, который напечатает скрипт, в двух разных профилях браузера.
 
 [Исходный проект и документация](https://github.com/TimoJR3/teacher-homework/tree/main)
