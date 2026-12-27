@@ -1,4 +1,5 @@
 // Invoked explicitly by the private Vercel Preview build, never by npm run build.
+import { readFileSync } from "node:fs";
 import { provision } from "./schema.mjs";
 
 const e=process.env;
@@ -18,8 +19,11 @@ function options(ref) {
   if (pool) check(decodeURIComponent(pool.username)==="postgres."+ref,"unexpected pooler user");
   const password=e.POSTGRES_PASSWORD||decodeURIComponent(source.password);
   check(password,"missing database credentials");
+  // Database CA published at https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+  // Pinned here only for this Postgres connection. Keep full hostname verification.
+  const ca=readFileSync(new URL("./supabase-root-2021.crt",import.meta.url),"utf8");
   return {host,port:Number(pool?.port || 5432),username:pooled?"postgres."+ref:"postgres",
-    password,database:"postgres",ssl:{rejectUnauthorized:true,servername:host}};
+    password,database:"postgres",ssl:{ca,rejectUnauthorized:true,servername:host}};
 }
 async function run() {
   const ref=e.SUPABASE_PROJECT_REF;
