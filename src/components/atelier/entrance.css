@@ -91,3 +91,13 @@ body:has(.notebook-auth) {
     width:min(358px,64.23cqw,47.714cqh); left:calc(50% + min(2.308cqw,1.714cqh));
   }
 }
+
+.role-choices { display:grid; gap:12px; margin-block:8px; }
+.role-choices .btn { min-height:50px; font-size:clamp(16px,5.6cqw,19px); }
+.role-choices .btn:not(.primary) { background:#f7faf1; color:#2f5444; border-color:#87a68e; }
+.role-choices .btn:not(.primary):hover { background:#e9f1e5; }
+.book-form .demo-tip { display:block; font-size:clamp(13px,4.8cqw,16px); }
+@container (max-width:235px) {
+  .role-choices { margin-block:3px; gap:8px; }
+  .role-choices .btn { min-height:44px; padding:8px; }
+}

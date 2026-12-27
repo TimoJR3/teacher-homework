@@ -15,7 +15,7 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
     const root = book.current!;
     const canvas = stage.current!;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const email = root.querySelector<HTMLInputElement>("#login-email")!;
+    const firstField = root.querySelector<HTMLInputElement | HTMLButtonElement>("#login-email, #demo-teacher")!;
     const opener = root.querySelector<HTMLButtonElement>(".book-toggle")!;
     let disposed = false;
     let request = 0;
@@ -42,7 +42,7 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
         cancelAnimationFrame(request);
         paint(open ? last : 0);
         root.dataset.state = open ? "open" : "closed";
-        if (focus) (open ? email : opener).focus({ preventScroll: true });
+        if (focus) (open ? firstField : opener).focus({ preventScroll: true });
       }
       function play(open: boolean) {
         cancelAnimationFrame(request);
@@ -83,7 +83,7 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
         if (!ok) return fallback();
         clearTimeout(timeout);
         scene.resize();
-        finish(direct || media.matches || root.matches(":focus-within") || !!email.value);
+        finish(direct || media.matches || root.matches(":focus-within") || (firstField instanceof HTMLInputElement && !!firstField.value));
         observer = new ResizeObserver(scene.resize);
         observer.observe(canvas);
         controls.current = api;

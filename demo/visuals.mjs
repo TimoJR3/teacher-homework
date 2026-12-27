@@ -36,7 +36,7 @@ async function stable(page) {
 
 export async function checkBook(page,width) {
   const root = page.locator(".atelier");
-  const mail = page.locator("#login-email");
+  const mail = page.locator("#demo-teacher");
   const open = page.getByRole("button",{name:"Открыть тетрадь",exact:true});
   const skip = page.getByRole("button",{name:"Сразу ко входу",exact:true});
   if (width===320) {

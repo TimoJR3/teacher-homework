@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { demoAccount } from "@/lib/supabase/demo-login";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorText } from "@/lib/auth-errors";
@@ -45,13 +46,23 @@ export async function signIn(form: FormData) {
   redirect("/");
 }
 
+// The form sends only the role. Supabase issues a separate normal session per browser.
+export async function enterDemo(form: FormData) {
+  const account = demoAccount(form.get("role"));
+  if (!account) fail("/login", "Выберите тестовый кабинет.");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(account);
+  if (error) fail("/login", "Не удалось открыть кабинет. Повторите попытку через минуту.");
+  redirect("/");
+}
+
 export async function signUp() {
   fail("/login", "В демо доступны только тестовые аккаунты.");
 }
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }
 
@@ -115,12 +126,9 @@ export async function updateAssignment(assignmentId: string, form: FormData) {
 export async function deleteAssignment(assignmentId: string) {
   const { supabase } = await requireRole("teacher");
   const path = `/teacher/assignments/${assignmentId}`;
-  const { data: files } = await supabase.from("materials").select("path").eq("assignment_id", assignmentId);
   const { error } = await supabase.from("assignments").delete().eq("id", assignmentId);
   if (error?.code === "23503") fail(path, "Это задание уже сдали, поэтому удалить его нельзя.");
   if (error) fail(path, `Задание не удалено: ${error.message}`);
-  // Описания файлов удалились вместе с заданием, сами файлы убираем из хранилища.
-  if (files?.length) await supabase.storage.from(MATERIALS_BUCKET).remove(files.map((f) => f.path as string));
   revalidatePath("/teacher");
   revalidatePath("/student");
   redirect("/teacher");

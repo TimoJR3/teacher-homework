@@ -5,7 +5,6 @@ import { requireRole } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import type { Assignment, Mark, Submission, Topic } from "@/lib/types";
 import { ErrorBanner, Header, MarkList, MarkedText, StatusPill } from "@/components/ui";
-import { loadMaterials, Materials } from "@/components/materials";
 import { SubmitButton } from "@/components/submit-button";
 
 const STATUS_HINT = {
@@ -31,12 +30,11 @@ export default async function AssignmentPage(props: PageProps<"/student/assignme
     .maybeSingle();
   const sub = submission as Submission | null;
 
-  const [{ data: marks }, { data: topics }, materials] = await Promise.all([
+  const [{ data: marks }, { data: topics }] = await Promise.all([
     sub
       ? supabase.from("marks").select("*").eq("submission_id", sub.id).order("start_offset")
       : Promise.resolve({ data: [] }),
     supabase.from("topics").select("*").order("sort_order"),
-    loadMaterials(supabase, id),
   ]);
   const ms = (marks ?? []) as Mark[];
   const ts = (topics ?? []) as Topic[];
@@ -59,15 +57,10 @@ export default async function AssignmentPage(props: PageProps<"/student/assignme
           <StatusPill status={sub?.status ?? null} />
         </div>
         {a.description ? <p style={{ whiteSpace: "pre-wrap" }}>{a.description}</p> : null}
-        {a.textbook || materials.items.length || materials.bookPages.length ? (
+        {a.textbook ? (
           <section className="stack material-box">
-            <h2>Материалы</h2>
-            <Materials
-              textbook={a.textbook}
-              items={materials.items}
-              bookPages={materials.bookPages}
-              assignmentId={a.id}
-            />
+            <h2>Учебник</h2>
+            <p>{a.textbook}</p>
           </section>
         ) : null}
 

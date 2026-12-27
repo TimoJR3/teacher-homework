@@ -3,7 +3,7 @@ import { chromium, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import assert from "node:assert/strict";
 
-export async function check({url,api,anon,accounts}) {
+export async function check({url,api,anon,accounts,setup}) {
   assert.equal(url,"http://127.0.0.1:3337");
   assert.equal(api,"http://127.0.0.1:57421");
   const browser = await chromium.launch();
@@ -57,10 +57,14 @@ export async function check({url,api,anon,accounts}) {
     await layout(page);
     await checkBook(page,width);
     await layout(page);
-    await expect(page.locator("#login-email")).toBeFocused();
+    await expect(page.locator("#demo-teacher")).toBeFocused();
     if(width===320) {
       expect(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
       expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==="running").length)).toBe(0);
+    }
+    if(who==="otherStudent" || who==="otherTeacher") {
+      await page.goto(url+"/login?manual=1");
+      await expect(page.locator("#login-email")).toBeVisible();
     }
     if(width===1024) {
       await page.locator("#login-email").fill("nobody@example.test");
@@ -69,11 +73,16 @@ export async function check({url,api,anon,accounts}) {
       await expect(page.locator(".banner[role=alert]")).toBeVisible();
       await expect(page.locator(".atelier")).toHaveAttribute("data-state","open");
       await layout(page);
+      await page.goto(url+"/login?manual=1");
       console.log("PASS invalid login, form remains open");
     }
-    await page.locator("#login-email").fill(accounts[who].email);
-    await page.locator("#login-password").fill(accounts[who].password);
-    await button(page,"Войти").click();
+    if(who==="teacher" || who==="student"){
+      await button(page,who==="teacher"?"Я преподаватель":"Я ученик").click();
+    }else{
+      await page.locator("#login-email").fill(accounts[who].email);
+      await page.locator("#login-password").fill(accounts[who].password);
+      await button(page,"Войти").click();
+    }
     await expect(page).toHaveURL(url+(/teacher/i.test(who)?"/teacher":"/student"),{timeout:12000});
     await layout(page);
     console.log("PASS",who,"login and layout",width);
@@ -189,6 +198,10 @@ export async function check({url,api,anon,accounts}) {
       await layout(page);
     }
     await shot(t,"13-accepted");
+    await setup();
+    await s.reload();
+    await expect(s.locator("main .s-accepted")).toBeVisible();
+    console.log("PASS re-running provisioning preserves work and session");
     const accepted = await apiSession("student");
     const {data: saved,error: readError}=await accepted.from("marks").select("start_offset,end_offset,quote,student_fix").eq("submission_id",sid).single();
     assert.ifError(readError);
@@ -222,7 +235,7 @@ export async function check({url,api,anon,accounts}) {
     await fallback.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
     await fallback.goto(url+"/login");
     await expect(fallback.locator(".atelier")).toHaveAttribute("data-state","static");
-    await expect(fallback.locator("#login-email")).toBeVisible();
+    await expect(fallback.locator("#demo-teacher")).toBeVisible();
     await layout(fallback);
     await fallback.close();
     console.log("PASS static form if 2D canvas unavailable");
