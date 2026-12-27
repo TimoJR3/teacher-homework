@@ -12,16 +12,22 @@ grant insert(submission_id,start_offset,end_offset,quote,topic_id,comment), upda
 grant insert(body,kind), update(body,kind), delete on public.notes to authenticated;
 grant insert on public.study_days to authenticated;
 
--- Only the Admin API can set app_metadata. Never trust user_metadata for this.
+-- GoTrue can apply app_metadata after INSERT. Require a single-use random invite
+-- committed by the installer instead. User-supplied names and roles grant nothing.
+create table demo_private.invites (
+  email text primary key,
+  code text not null,
+  expires_at timestamptz not null default now() + interval '5 minutes'
+);
+revoke all on demo_private.invites from public, anon, authenticated;
 create function demo_private.fixture_only() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if (new.raw_app_meta_data ->> 'notebook_fixture') is distinct from 'v1'
-     or new.email is null or new.email not in (
-       'teacher@example.test', 'student@example.test', 'otherteacher@example.test', 'otherstudent@example.test'
-     ) then
-    raise exception 'Closed test project';
-  end if;
+  delete from demo_private.invites
+    where email = new.email and code = new.raw_user_meta_data ->> 'notebook_invite'
+      and expires_at > now();
+  if not found then raise exception 'Closed test project'; end if;
+  new.raw_user_meta_data := new.raw_user_meta_data - 'notebook_invite';
   return new;
 end $$;
 create trigger notebook_fixture_only before insert on auth.users for each row

@@ -72,6 +72,13 @@ enabled = false
   const {teacher,student}=accounts;
   const setup=()=>provision({connection,api,binding:"local",secret:keys.SERVICE_ROLE_KEY,anon:keys.ANON_KEY,accounts,local:true});
   await setup();
+  // No invitation is issued for this account, even to an admin request.
+  const {createClient}=await import("@supabase/supabase-js");
+  const probe=createClient(api,keys.SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+  const denied=await probe.auth.admin.createUser({email:"unknown@example.test",password:randomBytes(20).toString("hex"),
+    user_metadata:{notebook_invite:"not-an-invitation"},email_confirm:true});
+  if(denied.data?.user || !denied.error) throw Error("Unexpected registration");
+  console.log("PASS no uninvited test accounts");
   env.NOTEBOOK_TEACHER_PASSWORD=teacher.password;
   env.NOTEBOOK_STUDENT_PASSWORD=student.password;
   console.log("Local accounts and policies installed");

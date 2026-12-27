@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import postgres from "postgres";
 import { createClient } from "@supabase/supabase-js";
@@ -68,9 +69,12 @@ export async function provision({connection,api,binding,secret,anon,accounts,loc
       const {email,password,name}=account;
       const [existing]=await sql`select id from auth.users where email=${email} and raw_app_meta_data->>'notebook_fixture'='v1'`;
       if (existing) { account.id=existing.id; continue; }
+      const invite=randomBytes(32).toString("hex");
+      await sql`insert into demo_private.invites(email,code) values (${email},${invite})
+        on conflict(email) do update set code=excluded.code, expires_at=excluded.expires_at`;
       const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,
-        app_metadata:{notebook_fixture:"v1"},user_metadata:{full_name:name}});
-      requireCheck(!error && data.user,"Fixture creation failed "+(error?.code||""));
+        app_metadata:{notebook_fixture:"v1"},user_metadata:{full_name:name,notebook_invite:invite}});
+      requireCheck(!error && data.user,"Fixture creation failed "+(error?.code || error?.status || "no user"));
       account.id=data.user.id;
     }
     await sql.begin(async db=>{
