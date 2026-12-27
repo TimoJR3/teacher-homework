@@ -53,7 +53,7 @@ export default async function AssignmentPage(props: PageProps<"/student/assignme
         </Link>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <div className="stack" style={{ gap: 4 }}>
-            <p className="eyebrow">срок {formatDate(a.due_at)}</p>
+            <p className="eyebrow">{a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"}</p>
             <h1>{a.title}</h1>
           </div>
           <StatusPill status={sub?.status ?? null} />

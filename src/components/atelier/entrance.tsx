@@ -65,6 +65,9 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
       function change() {
         if (media.matches) finish(true, root.contains(document.activeElement));
       }
+      function keydown(event: KeyboardEvent) {
+        if (event.key === "Escape" && root.dataset.state === "opening") finish(true, true);
+      }
       const api = {
         play, skip: () => finish(true, true),
         async color(key: string) {
@@ -85,8 +88,12 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
         observer.observe(canvas);
         controls.current = api;
         media.addEventListener("change", change);
+        window.addEventListener("keydown", keydown);
       }).catch(() => { if (!disposed) fallback(); });
-      return () => media.removeEventListener("change", change);
+      return () => {
+        media.removeEventListener("change", change);
+        window.removeEventListener("keydown", keydown);
+      };
     }
     let disconnect: (() => void) | undefined;
     try { disconnect = connect(); } catch { fallback(); }
@@ -101,7 +108,7 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
   }, [direct]);
 
   return (
-    <div className="atelier" ref={book} data-state="loading">
+    <div className="atelier" role="region" aria-label="Тетрадь с пометками" ref={book} data-state="loading">
       <div className="desk">
         <canvas ref={stage} aria-hidden="true" onClick={() => {
           if (book.current?.dataset.state === "closed") controls.current?.play(true);

@@ -72,3 +72,22 @@ body:has(.notebook-auth) {
 @media(prefers-reduced-motion:reduce) {
   .atelier .book-tools { visibility:hidden; min-height:0; height:0; }
 }
+
+/* The pen passes the edge of the viewport as the camera moves. */
+@media(min-width:715px) {
+  .notebook-auth { overflow:clip; }
+  .desk canvas { width:min(100vw,130%); left:50%; transform:translateX(-50%); }
+  .entry-title p { display:none; }
+}
+@media (scripting:enabled) and (prefers-reduced-motion:reduce) {
+  .atelier[data-state=loading] .book-form {
+    width:min(358px,32.43%); left:73.107%;
+    background:none; padding:0; border:0; box-shadow:none;
+  }
+}
+@media (scripting:enabled) and (prefers-reduced-motion:reduce) and (max-width:714px) {
+  .desk { container-type:size; }
+  .atelier[data-state=loading] .book-form {
+    width:min(358px,64.23cqw,47.714cqh); left:calc(50% + min(2.308cqw,1.714cqh));
+  }
+}

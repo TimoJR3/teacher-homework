@@ -548,3 +548,13 @@ input[type=checkbox] { accent-color:#39674d; }
   .panel { gap:12px; }
   .row .btn { flex-grow:1; }
 }
+
+.mistake-group { border-radius:13px; }
+.mistake-group .revision { margin:6px 12px 14px; }
+@media(max-width:600px) {
+  .tally:has(> :nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .tally:has(> :nth-child(3):last-child) > div { padding:11px 8px; border-top:0; }
+  .tally:has(> :nth-child(3):last-child) > div:last-child { border-left:1px solid #dee5d9; }
+  .tally:has(> :nth-child(3):last-child) dt { font-size:13px; }
+  .mistake-group .comment { font:17px/1.35 var(--serif); }
+}

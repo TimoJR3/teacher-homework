@@ -23,7 +23,7 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
   const recipients = recipientsByAssignment((recipientRows ?? []) as AssignmentStudent[]);
   const forWhom = (id: string) => {
     const list = recipients.get(id);
-    if (!list) return "всем";
+    if (!list) return "Получатели не выбраны";
     return list.map((sid) => displayName(studentById.get(sid))).join(", ");
   };
 
@@ -73,7 +73,7 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
                     {assignedCount(recipients, a.id, students?.length ?? 0)}
                   </span>
                   <small>
-                    срок: {formatDate(a.due_at)} · для: {forWhom(a.id)}
+                    {a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"} · {forWhom(a.id)}
                   </small>
                 </Link>
               ))}

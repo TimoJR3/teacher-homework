@@ -40,7 +40,7 @@ export default async function AssignmentPage(props: PageProps<"/teacher/assignme
           </Link>
           <div className="stack" style={{ gap: 4 }}>
             <p className="eyebrow">
-              срок: {formatDate(a.due_at)} · для: {selected.length ? "выбранных учеников" : "всех учеников"}
+              {a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"} · {selected.length ? "Выбранные ученики" : "Получатели не выбраны"}
             </p>
             <h1>{a.title}</h1>
           </div>

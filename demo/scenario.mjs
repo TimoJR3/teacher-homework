@@ -48,7 +48,7 @@ export async function check({url,api,anon,accounts}) {
     console.log("PASS card hover, no position shift. 200ms Chromium sample",await link.getAttribute("data-samples"));
   }
   async function login(who,width) {
-    const context = await browser.newContext({viewport:{width,height:850},reducedMotion:width===320?"reduce":"no-preference"});
+    const context = await browser.newContext({viewport:{width,height:850},locale:"ru-RU",reducedMotion:width===320?"reduce":"no-preference"});
     const page=await context.newPage();
     page.setDefaultTimeout(12000);
     page.on("pageerror",error=>errors.push(error.name));
@@ -126,7 +126,13 @@ export async function check({url,api,anon,accounts}) {
     await t.waitForURL(/\/teacher\/assignments\/[0-9a-f-]+$/);
     const aid=t.url().split("/").pop();
     await s.reload();
+    await expect(s.locator('main a[href="/student/assignments/'+aid+'"]').first()).toBeVisible();
+    await layout(s);
     await shot(s,"10-student");
+    await s.setViewportSize({width:1280,height:850});
+    await layout(s);
+    await shot(s,"16-student-desktop");
+    await s.setViewportSize({width:390,height:850});
     await s.locator('main a[href="/student/assignments/'+aid+'"]').first().click();
     console.log("PASS targeted assignment");
     await s.locator("#submission-body").fill(phrase);
@@ -201,12 +207,22 @@ export async function check({url,api,anon,accounts}) {
     for(const [page,path] of [[stranger,"/student/assignments/"+aid],[outsider,"/teacher/assignments/"+aid],[outsider,"/teacher/submissions/"+sid]]){
       const response=await page.goto(url+path);
       expect(response.status()).toBeLessThan(500);
+      await expect(page.locator('main[data-page="unavailable"]')).toBeVisible();
       await expect(page.locator("body")).not.toContainText(title);
       await expect(page.locator("body")).not.toContainText(phrase);
       await expect(page.locator('input[name=body],textarea[name=body],.essay')).toHaveCount(0);
     }
     await hidden("otherStudent",aid,sid);
     await hidden("otherTeacher",aid,sid);
+    console.log("PASS three private routes reached explicit denial after streaming");
+    const fallback = await browser.newPage({viewport:{width:370,height:730}});
+    await fallback.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
+    await fallback.goto(url+"/login");
+    await expect(fallback.locator(".atelier")).toHaveAttribute("data-state","static");
+    await expect(fallback.locator("#login-email")).toBeVisible();
+    await layout(fallback);
+    await fallback.close();
+    console.log("PASS static form if 2D canvas unavailable");
     expect(errors).toEqual([]);
     console.log("PASS Chromium: four contexts, named recipient, second occurrence, correction, topic, approval, reload, RLS, layout");
   } catch (error) {

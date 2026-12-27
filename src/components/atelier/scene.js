@@ -25,7 +25,16 @@ export function createScene(stage) {
    ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,u,v,r);ctx.fill();
    if(border){ctx.lineWidth=1;ctx.strokeStyle=border;ctx.stroke()}
   }
-  function shadow(blur=0,x=0,y=0,col='#482e1c53'){C.shadowColor=col; const size=stage.width/w*scale;C.shadowOffsetX=size*x;C.shadowOffsetY=size*y;C.shadowBlur=size*blur*.73}
+  function shadowFor(ctx, size) {
+    return (blur=0,x=0,y=0,col='#482e1c53') => {
+      const factor = size();
+      ctx.shadowColor=col;
+      ctx.shadowOffsetX=factor*x;
+      ctx.shadowOffsetY=factor*y;
+      ctx.shadowBlur=factor*blur*.73;
+    };
+  }
+  const shadow=shadowFor(C, () => stage.width/w*scale);
   function sheet(W,H){let c=document.createElement('canvas');c.width=W*2;c.height=H*2;return c}
   function botanical(){
    let paper=sheet(440,586), c=paper.getContext('2d');c.scale(2,2);
@@ -87,6 +96,48 @@ export function createScene(stage) {
    parts.set(img,sections)
   }
   function prepare(){cut(ink,16);cut(lines,16);cut(textures.sage,48)}
+  let desk, back;
+
+  function paintStationery() {
+    desk = document.createElement('canvas');
+    desk.width=1509;
+    desk.height=975;
+    const C=desk.getContext('2d');
+    C.scale(1.5,1.5);
+    C.translate(503,325);
+    const shadow=shadowFor(C, () => 1.5);
+   C.save();C.translate(367,0);C.rotate(.225);
+   shadow(12,9,10);box(C,-14,-241,28,401,11,'#cc9857');shadow();
+   if(textures.pen?.naturalWidth){C.beginPath();C.moveTo(-14,-239);C.quadraticCurveTo(0,-244,14,-239);C.lineTo(14,150);C.lineTo(6,165);C.lineTo(11,196);C.lineTo(0,231);C.lineTo(-11,196);C.lineTo(-6,165);C.lineTo(-14,150);C.closePath();C.clip();C.drawImage(textures.pen,-23.6,-244,47.2,484)}
+   C.restore();
+   function clip(x,y,r){
+    C.save();C.translate(x,y);C.rotate(r);C.beginPath();C.moveTo(11,14);C.lineTo(11,-38);C.bezierCurveTo(11,-55,-12,-55,-12,-38);C.lineTo(-12,39);C.bezierCurveTo(-12,52,8,52,8,39);C.lineTo(8,-25);C.bezierCurveTo(8,-36,-7,-36,-7,-25);C.lineTo(-7,16);
+    C.lineCap='round';shadow(5,3,4);C.lineWidth=3.6;C.strokeStyle='#a26b29';C.stroke();shadow();C.translate(-.5,-.65);C.lineWidth=1.6;C.strokeStyle='#f9dda2';C.stroke();C.restore()
+   }
+   clip(-363,83,-.35);clip(-314,143,.55);
+   C.save();C.translate(-373,-191);C.rotate(-.27);shadow(9,4,8);box(C,-79,-78,158,156,3,'#dabb9b');shadow();box(C,-80,-81,158,156,3,'#f1cbb3');C.restore();
+
+  }
+
+  function paintBack() {
+    const rgb=tones[tone];
+    back = document.createElement('canvas');
+    back.width=828;
+    back.height=1059;
+    const C=back.getContext('2d');
+    C.scale(1.5,1.5);
+    C.translate(40,332);
+    const shadow=shadowFor(C, () => 1.5);
+   shadow(23,11,17);box(C,0,-299,452,606,15,rgb[1]);shadow();
+   box(C,0,-300,452,603,14,rgb[0]);
+   box(C,-6,-299,18,598,6,grad(C,-6,0,10,0,[[0,rgb[1]],[.36,rgb[0]],[1,rgb[1]]]));
+   for(let j=7;j>=0;j--)box(C,6+j*.11,-293+j*.97,440,586,11,j%2?'#e1d4b8':'#fbf2da');
+   ['#eab694','#d48781','#b7afd3'].forEach((col,j)=>box(C,433,-238+j*65,37,48,6,col));
+   box(C,6,-294,440,586,11,grad(C,0,0,455,0,[[0,'#c7bca6'],[.12,'#fcf9ee'],[.7,'#fffdf5'],[1,'#f4eddd']]));
+   C.fillStyle='#c587654d';C.fillRect(45,-294,1,585);
+
+  }
+
   function draw(){
    if(!w||!h)return;
    const rgb=tones[tone],i=Math.floor(frame),a=animation[i],n=animation[Math.min(animation.length-1,i+1)],v=a.map((x,j)=>mix(x,n[j],frame-i));
@@ -166,29 +217,18 @@ export function createScene(stage) {
     else{C.beginPath();C.moveTo(x,-p[0][1]);p.forEach(([u,t])=>C.lineTo(u,-t));for(let j=p.length-1;j>=0;j--)C.lineTo(p[j][0],p[j][1]);C.closePath()}
     C.fill();C.restore()
    }
-   // Desk objects
+   // Reuse the two stationary layers. Only their projection changes.
+   if (!compact) {
    C.save(); C.translate(cx*100,0); C.scale(len(0)/100,len(0)/100); C.translate(-cx*100,0);
-   C.save();C.translate(346,0);C.rotate(.225);
-   shadow(12,9,10);box(C,-14,-241,28,401,11,'#cc9857');shadow();
-   if(textures.pen?.naturalWidth){C.beginPath();C.moveTo(-14,-239);C.quadraticCurveTo(0,-244,14,-239);C.lineTo(14,150);C.lineTo(6,165);C.lineTo(11,196);C.lineTo(0,231);C.lineTo(-11,196);C.lineTo(-6,165);C.lineTo(-14,150);C.closePath();C.clip();C.drawImage(textures.pen,-23.6,-244,47.2,484)}
+   C.drawImage(desk, -503, -325, 1006, 650);
    C.restore();
-   function clip(x,y,r){
-    C.save();C.translate(x,y);C.rotate(r);C.beginPath();C.moveTo(11,14);C.lineTo(11,-38);C.bezierCurveTo(11,-55,-12,-55,-12,-38);C.lineTo(-12,39);C.bezierCurveTo(-12,52,8,52,8,39);C.lineTo(8,-25);C.bezierCurveTo(8,-36,-7,-36,-7,-25);C.lineTo(-7,16);
-    C.lineCap='round';shadow(5,3,4);C.lineWidth=3.6;C.strokeStyle='#a26b29';C.stroke();shadow();C.translate(-.5,-.65);C.lineWidth=1.6;C.strokeStyle='#f9dda2';C.stroke();C.restore()
    }
-   clip(-363,83,-.35);clip(-314,143,.55);
-   C.save();C.translate(-373,-191);C.rotate(-.27);shadow(9,4,8);box(C,-79,-78,158,156,3,'#dabb9b');shadow();box(C,-80,-81,158,156,3,'#f1cbb3');C.restore();
    C.restore();
    // Back, signatures and three tabs.
    const k=len(.39)/100, left=xy(-2.26,.39);
    C.save();C.translate(left,0);C.scale(k,k);
-   shadow(23,11,17);box(C,0,-299,452,606,15,rgb[1]);shadow();
-   box(C,0,-300,452,603,14,rgb[0]);
-   box(C,-6,-299,18,598,6,grad(C,-6,0,10,0,[[0,rgb[1]],[.36,rgb[0]],[1,rgb[1]]]));
-   for(let j=7;j>=0;j--)box(C,6+j*.11,-293+j*.97,440,586,11,j%2?'#e1d4b8':'#fbf2da');
-   ['#eab694','#d48781','#b7afd3'].forEach((col,j)=>box(C,433,-238+j*65,37,48,6,col));
-   box(C,6,-294,440,586,11,grad(C,0,0,455,0,[[0,'#c7bca6'],[.12,'#fcf9ee'],[.7,'#fffdf5'],[1,'#f4eddd']]));
-   C.fillStyle='#c587654d';C.fillRect(45,-294,1,585);
+   C.drawImage(back, -40, -332, 552, 706);
+   C.restore();
    C.restore();
    const p=[];for(let j=6;j<v.length;j+=2)p.push([xy(v[j],v[j+1]),2.925*len(v[j+1])]);
    const pts=[];
@@ -238,7 +278,10 @@ export function createScene(stage) {
   let requested = tone;
   return {
     ready: loaded.then(([ok]) => {
-      if (ok) prepare();
+      if (ok) {
+        prepare();
+        paintBack();
+      }
       return ok;
     }),
     async color(key) {
@@ -248,6 +291,7 @@ export function createScene(stage) {
         cut(textures[key], 48);
       }
       tone = key;
+      paintBack();
       draw();
       return true;
     },
@@ -256,10 +300,11 @@ export function createScene(stage) {
       h = stage.clientHeight;
       if (!w || !h) return;
       compact = w < 715;
+      if (!compact && !desk) paintStationery();
       const density = Math.min(window.devicePixelRatio || 1, 2, 1550 / w);
       stage.width = Math.round(w * density);
       stage.height = Math.round(h * density);
-      scale = compact ? Math.min(w/497,h/680) : Math.min(w/1030,h/700);
+      scale = compact ? Math.min(w/520,h/700) : Math.min(w/1030,h/700);
       const style = stage.parentElement.style;
       style.setProperty("--page-width", Math.min(358,scale*334)+"px");
       style.setProperty("--page-offset", (compact ? 12 : 238)*scale+"px");

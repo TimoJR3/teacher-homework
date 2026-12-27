@@ -43,7 +43,7 @@ export default async function ReviewPage(props: PageProps<"/teacher/submissions/
           <div className="row" style={{ justifyContent: "space-between" }}>
             <div className="stack" style={{ gap: 4 }}>
               <p className="eyebrow">
-                <Link href={`/teacher/students/${sub.student_id}`}>{displayName(student as Profile)}</Link> · сдано {formatDate(sub.submitted_at)} · срок {formatDate(a.due_at)}
+                <Link href={`/teacher/students/${sub.student_id}`}>{displayName(student as Profile)}</Link> · сдано {formatDate(sub.submitted_at)} · {a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"}
               </p>
               <h1>{a.title}</h1>
             </div>

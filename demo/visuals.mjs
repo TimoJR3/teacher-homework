@@ -97,7 +97,7 @@ export async function checkBook(page,width) {
     (f===69 || opacity===0) && opacity>=samples[i][4]));
   const duration=Math.round(samples.find(s=>s[1]===69)[0]-samples[0][0]);
   const report={width,duration,samples:samples.length,maxGapMs:Math.round(Math.max(...gaps)),
-    over50ms:gaps.filter(n=>n>50).length,formShiftPx:Math.max(...samples.map(s=>Math.abs(s[3]-samples[0][3])))};
+    over50ms:gaps.filter(n=>Math.round(n)>50).length,formShiftPx:Math.max(...samples.map(s=>Math.abs(s[3]-samples[0][3])))};
   console.log("PASS Blender playback",JSON.stringify(report));
   writeFileSync(evidence+"/motion-"+width+".json",JSON.stringify({report,samples},null,2));
   await shot(page,desktop?"04-login":"06-login-phone");
@@ -105,13 +105,26 @@ export async function checkBook(page,width) {
     await page.getByRole("button",{name:"Закрыть тетрадь"}).click();
     await expect(root).toHaveAttribute("data-state","closed");
     await open.click();
-    await page.waitForFunction(()=>Number(document.querySelector(".atelier").dataset.frame)>21);
+    await page.waitForFunction(()=>Number(document.querySelector(".atelier").dataset.frame)>18);
     await shot(page,"02-cover-lift",false);
-    await page.waitForFunction(()=>Number(document.querySelector(".atelier").dataset.frame)>39);
+    await page.waitForFunction(()=>Number(document.querySelector(".atelier").dataset.frame)>42);
     await shot(page,"03-page-turn",false);
-    await skip.click();
+    await page.keyboard.press("Escape");
     await expect(root).toHaveAttribute("data-state","open");
     await expect(mail).toBeFocused();
-    console.log("PASS replay, swatches and mid-motion skip");
+    console.log("PASS replay, swatches and mid-motion keyboard skip");
+  } else {
+    await page.getByRole("button",{name:"Закрыть тетрадь"}).click();
+    await expect(root).toHaveAttribute("data-state","closed");
+    await open.click();
+    await page.waitForFunction(()=>Number(document.querySelector(".atelier").dataset.frame)>30);
+    await shot(page,"07-turn-phone",false);
+    await skip.click();
+    await stable(page);
+    await page.setViewportSize({width:715,height:500});
+    await stable(page);
+    await page.setViewportSize({width:390,height:850});
+    await stable(page);
+    console.log("PASS mobile skip, landscape and portrait resize");
   }
 }

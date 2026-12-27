@@ -53,7 +53,7 @@ export default async function StudentHome(props: PageProps<"/student">) {
       <Link key={a.id} href={`/student/assignments/${a.id}`}>
         <span>{a.title}</span>
         <StatusPill status={s?.status ?? null} />
-        <small>срок: {formatDate(a.due_at)}</small>
+        <small>{a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"}</small>
       </Link>
     );
   };
