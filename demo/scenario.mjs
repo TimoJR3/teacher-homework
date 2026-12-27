@@ -30,6 +30,7 @@ export async function check({url,api,anon,accounts}) {
     await button(page,"Войти").click();
     await expect(page).toHaveURL(url+(/teacher/i.test(who)?"/teacher":"/student"),{timeout:12000});
     await layout(page);
+    console.log("PASS",who,"login and layout",width);
     return page;
   }
   async function apiSession(name) {
@@ -78,6 +79,7 @@ export async function check({url,api,anon,accounts}) {
     const aid=t.url().split("/").pop();
     await s.reload();
     await s.locator('main a[href="/student/assignments/'+aid+'"]').first().click();
+    console.log("PASS targeted assignment");
     await s.locator("#submission-body").fill(phrase);
     await button(s,"Сдать работу").click();
     await expect(s.locator("main .s-submitted")).toBeVisible();
@@ -101,6 +103,7 @@ export async function check({url,api,anon,accounts}) {
     await expect(s.locator(".s-returned")).toBeVisible();
     await expect(s.locator(".essay a.mk")).toHaveCount(1);
     assert.equal(await s.locator(".essay > span").first().textContent(),"I like apples. She ");
+    console.log("PASS original text and mark offsets");
     await layout(s);
     await s.locator('input[name^="fix_"]').fill("likes");
     await button(s,"Отправить исправления").click();
@@ -109,6 +112,7 @@ export async function check({url,api,anon,accounts}) {
     await expect(t.locator(".fix-given")).toContainText("likes");
     await hidden("otherStudent",aid,sid);
     await hidden("otherTeacher",aid,sid);
+    console.log("PASS corrected submission and API isolation");
     await button(t,"Принять").click();
     await expect(t.locator(".s-accepted")).toBeVisible();
     for (const page of [s,t]) {

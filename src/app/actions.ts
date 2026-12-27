@@ -38,7 +38,10 @@ export async function signIn(form: FormData) {
     email: str(form, "email"),
     password: str(form, "password"),
   });
-  if (error) fail("/login", authErrorText(error, "signin"));
+  if (error) {
+    console.warn("Test sign-in failed", error.code ?? error.name, error.status);
+    fail("/login", authErrorText(error, "signin"));
+  }
   redirect("/");
 }
 

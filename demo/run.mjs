@@ -48,7 +48,7 @@ enabled = false
 site_url = "${url}"
 enable_signup = false
 [auth.email]
-enable_signup = false
+enable_signup = true
 [edge_runtime]
 enabled = false
 `);
@@ -61,6 +61,9 @@ enabled = false
   if(keys.API_URL !== api || !keys.ANON_KEY || !keys.SERVICE_ROLE_KEY) throw Error("Unexpected local Supabase status");
   env.NEXT_PUBLIC_NOTEBOOK_TEST_URL=api;
   env.NEXT_PUBLIC_NOTEBOOK_TEST_KEY=keys.ANON_KEY;
+  // Global signup stays off. Supabase uses the email flag to enable password login too.
+  const settings=await fetch(api+"/auth/v1/settings",{headers:{apikey:keys.ANON_KEY}}).then(r=>r.json());
+  if(!settings.disable_signup || !settings.external?.email) throw Error("Closed password sign-in settings not active");
   const migrations = readdirSync("supabase/migrations").filter(n=>n.endsWith(".sql")).sort();
   for(const name of migrations) sql(readFileSync("supabase/migrations/"+name,"utf8"));
   sql("set notebook.test_stack = 'isolated';\n"+readFileSync("demo/isolation.sql","utf8"));
@@ -77,6 +80,7 @@ enabled = false
     update public.profiles set role='teacher' where id in ('${teacher.id}','${otherTeacher.id}');
     insert into demo_private.roster values ('${teacher.id}','${student.id}'), ('${otherTeacher.id}','${otherStudent.id}');
     commit;`);
+  console.log("Local accounts and policies installed");
   cmd("npm",["run","build"]);
   server=spawn(process.execPath,[resolve("node_modules/next/dist/bin/next"),"start","-H","127.0.0.1","-p","3337"],{env,stdio:"inherit"});
   const done=once(server,"exit");
