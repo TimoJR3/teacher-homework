@@ -30,9 +30,9 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
     }
     function connect() {
       const scene = createScene(canvas);
-      if (!scene) return fallback();
+      if (!scene) { fallback(); return; }
       const last = scene.last;
-      let frame = direct || media.matches ? last : 0;
+      let frame = 0;
       function paint(at: number) {
         frame = at;
         scene!.render(at);
@@ -85,7 +85,7 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
         observer.observe(canvas);
         controls.current = api;
         media.addEventListener("change", change);
-      }).catch(fallback);
+      }).catch(() => { if (!disposed) fallback(); });
       return () => media.removeEventListener("change", change);
     }
     let disconnect: (() => void) | undefined;
