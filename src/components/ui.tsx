@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 import "@/app/desks.css";
 import { signOut } from "@/app/actions";
@@ -46,6 +47,7 @@ export function Header({ profile }: { profile: Profile }) {
           <b>{name}</b>
           <small>{profile.role === "teacher" ? "преподаватель" : "ученик"}</small>
         </span>
+        <ThemeToggle />
         <form action={signOut}>
           <SubmitButton className="logout" title="Выйти из аккаунта">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -53,7 +55,7 @@ export function Header({ profile }: { profile: Profile }) {
               <path d="M10 17l-5-5 5-5" />
               <path d="M5 12h11" />
             </svg>
-            Выйти
+            <span>Выйти</span>
           </SubmitButton>
         </form>
       </div>

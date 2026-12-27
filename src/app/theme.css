@@ -1,0 +1,200 @@
+/* One stable hit target. The icon and accessible name describe the next action. */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  color: #355a4c;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.theme-toggle > span { width: 100%; height: 100%; display: grid; place-items: center; }
+.theme-toggle .to-light, html[data-theme=dark] .theme-toggle .to-dark { display: none; }
+html[data-theme=dark] .theme-toggle .to-light { display: grid; }
+.theme-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:is(.choose-account,.notebook-auth) > .theme-toggle {
+  position: absolute;
+  z-index: 3;
+  top: max(10px,env(safe-area-inset-top));
+  right: max(12px,env(safe-area-inset-right));
+  background: #ffffffd9;
+  box-shadow: inset 0 0 0 1px #284f3e29;
+}
+@media (hover:hover) { body .theme-toggle:hover { background: #e4eee6; } }
+@media (max-width: 650px) {
+  .desk-header .user { gap: 1px; }
+}
+@media (max-width: 370px) {
+  .desk-header .logout { width: 44px; justify-content: center; }
+  .desk-header .logout span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .choose-account > .theme-toggle { top: 8px; right: 6px; }
+}
+@media (max-width: 714px) {
+  .notebook-auth > .theme-toggle { top: auto; right: 8px; bottom: 14px; }
+}
+@media (min-width:715px) {
+  .notebook-auth:has(.login-banner:not(:empty)) .login-banner { max-width: calc(100vw - 130px); }
+}
+@media (scripting:none) { .theme-toggle { display: none; } }
+html[data-changing-theme] * { transition: none !important; }
+
+/* All overrides below are scoped to dark mode. Keep the approved light palette intact. */
+html[data-theme=dark] {
+  color-scheme: dark;
+  background: #141c1a;
+}
+html[data-theme=dark] body, html[data-theme=dark] body:has(.desk-header) {
+  --desk: #141c1a;
+  --card: #1e2926;
+  --card-dim: #24312e;
+  --tape: #1b2623;
+  --ink: #edf4ef;
+  --muted: #becdc6;
+  --faint: #afc1b9;
+  --desk-line: #394b44;
+  --field-line: #70877d;
+  --field: #15201d;
+  --hover: #2b3c36;
+  --focus: #a7e6c6;
+  --accent: #a2dcbd;
+  --blue-ink: #a9dec6;
+  --pen: #ffa997;
+  --stamp-red: #ffb6a8;
+  --stamp-green: #99e2b9;
+  --stamp-amber: #ffda95;
+  --stamp-blue: #b6d2ff;
+  --sticky-yellow: #393527;
+  --sticky-green: #243e33;
+  --sticky-pink: #492e2b;
+  --sticky-blue: #29394b;
+  --sel: #614d27;
+  --rule: #344840;
+  --margin-line: #68967e;
+  --shadow: 0 1px 3px #070d0b24;
+  --shadow-lift: 0 5px 16px #04080633;
+  background: var(--desk);
+  color: var(--ink);
+  accent-color: var(--accent);
+}
+html[data-theme=dark] body:has(.choose-account) {
+  background: radial-gradient(ellipse at 20% 5%,#1e322b,transparent 58%),var(--desk);
+}
+html[data-theme=dark] body:has(.notebook-auth) {
+  background: radial-gradient(ellipse at 32% 25%,#30433c,#1c2925 64%,#121a18);
+}
+
+html[data-theme=dark] .wrap {
+  & .theme-toggle { color: #f0dfb8; }
+  & :is(.choose-account,.notebook-auth) > .theme-toggle {
+    background: #24322eef; box-shadow: inset 0 0 0 1px #51645b;
+  }
+  & .theme-toggle:hover { background: #354940; }
+  & :is(.account-head p:first-child,.book-option,.book-link,.account-back,.entry-title p) {
+    color: var(--blue-ink);
+  }
+  & :is(.account-head p:last-child,.how-switch,.role-name,.account-action,.entry-tip,.demo-label) {
+    color: var(--muted);
+  }
+  & .account-row {
+    background: var(--card); border-color: #43584e; color: var(--ink); box-shadow: var(--shadow);
+  }
+  & .account-row:hover { background: var(--card-dim); border-color: #93c4a8; }
+  & .account-row .initial, & .avatar { background: #304c40; color: #beefd3; }
+  & .account-row[data-profile=student] .initial { background: #4a372e; color: #ffcbaa; }
+  & .account-row[data-profile=secondStudent] .initial { background: #303e54; color: #cedcff; }
+  & .book-colors [aria-pressed=true]::before { outline-color: var(--focus); }
+  & .book-link { text-decoration-color: #7aa38f; }
+  & :is(.book-link,.account-back):hover { color: var(--ink); text-decoration-color: currentColor; }
+  & .atelier:is([data-state=loading],[data-state=static]) .book-form, & .auth {
+    background: #293934; border-color: #81b29a; box-shadow: var(--shadow-lift);
+  }
+  & .book-form :is(.entry-tip,.entry-title p) { color: #d3ded7; }
+  & .book-form .entry-title h1 { color: #edf2e8; }
+
+  /* Controls, feedback and keyboard navigation */
+  & .btn, & .role-choices .btn:not(.primary) {
+    background: var(--card-dim); border-color: #789488; color: var(--ink);
+  }
+  & .btn:not(.primary):hover, & .role-choices .btn:not(.primary):hover { background: #354940; }
+  & .btn.primary { color: #112b21; background: var(--accent); border-color: var(--accent); }
+  & .btn.primary:hover { background: #b9edce; border-color: #b9edce; }
+  & .btn:is(.danger,.fc-no) { color: var(--stamp-red); border-color: #c28a80; }
+  & .btn.fc-yes { color: var(--stamp-green); border-color: #7faa8a; }
+  & :is(label,.panel label,.book-form label,.marks label) { color: #d2e0d9; }
+  & :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden]),textarea,select),
+  & .book-form input:is([type=email],[type=password]), & .marks input[type=text], & .note-edit textarea {
+    color: var(--ink); background: var(--field); border-color: var(--field-line);
+  }
+  & :is(input,textarea)::placeholder { color: #a6b8af; opacity: 1; }
+  & input:is([type=checkbox],[type=radio]) { accent-color: var(--accent); }
+  & :is(input,select,textarea):focus { border-color: var(--focus); }
+  & :is(input,textarea,select)[aria-invalid=true] { border-color: var(--stamp-red); }
+  & :is(input,textarea,select):disabled, & :is(.btn,.btn.primary,.account-row,.tool):disabled,
+  & .upload label.btn.disabled {
+    background: #303b37; color: #bccbc3; border-color: #52635b; opacity: 1; cursor: not-allowed;
+  }
+  & button[aria-busy=true] { cursor: progress; }
+  & :focus-visible, & .essay.teacher .w:focus-visible, & .account-row:focus-visible {
+    outline-color: var(--focus);
+  }
+  & .banner { color: #ffccbf; }
+  & .notice { color: #beeacd; }
+  & :is(.quiet,.notes-empty,.list .li.empty) { background: var(--card); border-color: #536a60; }
+  & :is(.choices,.panel,.roster,.notebook,.note-new,.book-pick,.material-box,.files li,.mistake-group li) {
+    border-color: var(--desk-line);
+  }
+  & :is(dialog,[role=dialog]) { background-color: var(--card); color: var(--ink); border-color: var(--desk-line); }
+  & dialog::backdrop { background: #070e0caa; }
+
+  /* Account headers, assignments and statuses */
+  & .topbar.desk-header::before {
+    background: var(--tape);
+    box-shadow: 0 0 0 100vmax var(--tape), 0 1px 0 100vmax var(--desk-line);
+  }
+  & .desk-header :is(.nav a,.logout):hover { color: var(--ink); background: var(--hover); }
+  & .desk-header .nav a[aria-current=page], & .teacher-intro .desk-count, & .s-accepted {
+    color: #a9e3be; background: #294636;
+  }
+  & .desk-count { color: #c6d6ce; background: #33423d; }
+  & .pill.s-none { color: #c6d2e0; background: #313e48; }
+  & .s-submitted { color: #ffda97; background: #493c25; }
+  & .s-fixed { color: #bdd9ff; background: #293c55; }
+  & .s-returned { color: #ffbaa7; background: #50352d; }
+  & .list > *, & .desk-feed .list > a + a { border-color: var(--desk-line); }
+  & .desk-feed .list > a::after, & .roster a::after { border-color: #9cb1a6; }
+  @media (hover:hover) {
+    & .list > a:hover { background-color: var(--hover); border-color: #759986; }
+    & .desk-feed .list > a:hover {
+      background: var(--hover); border-color: var(--desk-line); box-shadow: inset 3px 0 0 #91c9ac;
+    }
+  }
+  & .student-intro .tally > div, & .tally > div:nth-child(n+3),
+  & .tally:has(> :nth-child(3):last-child) > div:last-child { border-color: var(--desk-line); }
+  & .tally dd, & .student-home .deadlines span { color: var(--accent); }
+  & .student-intro .tally > :nth-child(2) dd, & .student-home .deadlines .late { color: var(--pen); }
+  & .meter, & .fc-progress { background: #465850; }
+  & .meter i, & .fc-progress i { background: #8bc6a7; }
+  & .student-home .streak { background: var(--sticky-green); }
+  & .week li { border-color: var(--field-line); }
+  & .week li.on { color: #14281e; background: var(--accent); }
+  & .week li:last-child { outline-color: var(--focus); }
+
+  /* Essay, annotations, review cards and student notes */
+  & .essay { background: var(--card); border-color: #78a98e; }
+  & .essay.teacher .w[aria-pressed=true] { background: var(--sel); outline-color: var(--stamp-amber); }
+  & .marks li:nth-child(n) { color: var(--ink); background: var(--card); border-color: var(--desk-line); }
+  & .marks li:target { outline-color: var(--focus); }
+  & .revision { background: #24372f; border-color: #41574d; }
+  & .revision summary { color: #b5e7c9; }
+  & .revision-card { border-color: #4b6257; }
+  & .revision-card[open] { background: var(--card); border-color: transparent; }
+  & :is(.howto li,.fc-card.flipped,.note-edit .kind,.pages a,.book-page,.tool:hover) { background-color: var(--card-dim); }
+  & .tabs a:not(.k-rule,.k-word,.k-note) { background-color: var(--card-dim); }
+  & .tabs a:not([aria-current=page]) { opacity: 1; }
+  & .tabs a:hover, & .tabs a[aria-current=page] { box-shadow: inset 0 -3px 0 var(--accent); }
+  & .ext { color: var(--field); }
+}

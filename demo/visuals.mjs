@@ -7,7 +7,7 @@ const evidence = "demo/evidence";
 mkdirSync(evidence, {recursive:true});
 
 // The test harness uses a disposable database on 127.0.0.1 only.
-// Only show empty login fields and the four fictional participants.
+// Only show empty login fields and fictional participants.
 export async function shot(page, name, fullPage=true) {
   assert.equal(new URL(page.url()).origin, "http://127.0.0.1:3337");
   assert.equal(await page.locator('input[type=email], input[type=password]').evaluateAll(
@@ -34,7 +34,11 @@ async function stable(page) {
   assert.ok(offset.every(n=>n>0),JSON.stringify(offset));
 }
 
-export async function checkBook(page,width) {
+export async function checkBook(page,width,night=false) {
+  function capture(page,name,full=true) {
+    if(!night)return shot(page,name,full);
+    return shot(page,(Number(name.slice(0,2))+30)+"-dark"+name.slice(2),full);
+  }
   const root = page.locator(".atelier");
   const mail = page.locator("#demo-teacher");
   const open = page.getByRole("button",{name:"Открыть тетрадь",exact:true});
@@ -45,7 +49,7 @@ export async function checkBook(page,width) {
     await expect(open).toBeHidden();
     await page.keyboard.press("Tab");
     await expect(mail).toBeFocused();
-    await shot(page,"08-reduced-320");
+    await capture(page,"08-reduced-320");
     return;
   }
   await expect(root).toHaveAttribute("data-state","closed");
@@ -58,7 +62,7 @@ export async function checkBook(page,width) {
     return;
   }
   const desktop = width===1366;
-  await shot(page,desktop?"01-cover":"05-cover-phone");
+  await capture(page,desktop?"01-cover":"05-cover-phone");
   if (desktop) {
     for (const key of ["rose","iris","sage"]) {
       const swatch=root.locator("[data-color="+key+"]");
@@ -103,17 +107,17 @@ export async function checkBook(page,width) {
   const duration=Math.round(samples.find(s=>s[1]===69)[0]-samples[0][0]);
   const report={width,duration,still:samples.at(-1)[5],turn:samples[Math.floor(samples.length/2)][5],samples:samples.length,maxGapMs:Math.round(Math.max(...gaps)),
     over50ms:gaps.filter(n=>Math.round(n)>50).length,formShiftPx:Math.max(...samples.map(s=>Math.abs(s[3]-samples[0][3])))};
-  console.log("PASS Blender playback",JSON.stringify(report));
-  writeFileSync(evidence+"/motion-"+width+".json",JSON.stringify({report,samples},null,2));
-  await shot(page,desktop?"04-login":"06-login-phone");
+  console.log(night?"PASS dark playback":"PASS Blender playback",JSON.stringify(report));
+  writeFileSync(evidence+(night?"/night-motion-":"/motion-")+width+".json",JSON.stringify({report,samples},null,2));
+  await capture(page,desktop?"04-login":"06-login-phone");
   if (desktop) {
     await page.getByRole("button",{name:"Закрыть тетрадь"}).click();
     await expect(root).toHaveAttribute("data-state","closed");
     await open.click();
     await page.waitForFunction(()=>Number(document.querySelector(".atelier").dataset.frame)>18);
-    await shot(page,"02-cover-lift",false);
+    await capture(page,"02-cover-lift",false);
     await page.waitForFunction(()=>Number(document.querySelector(".atelier").dataset.frame)>42);
-    await shot(page,"03-page-turn",false);
+    await capture(page,"03-page-turn",false);
     await page.keyboard.press("Escape");
     await expect(root).toHaveAttribute("data-state","open");
     await expect(mail).toBeFocused();
@@ -123,7 +127,7 @@ export async function checkBook(page,width) {
     await expect(root).toHaveAttribute("data-state","closed");
     await open.click();
     await page.waitForFunction(()=>Number(document.querySelector(".atelier").dataset.frame)>30);
-    await shot(page,"07-turn-phone",false);
+    await capture(page,"07-turn-phone",false);
     await skip.click();
     await stable(page);
     await page.setViewportSize({width:715,height:500});

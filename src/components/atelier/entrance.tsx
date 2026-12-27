@@ -32,6 +32,7 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
     function connect() {
       const scene = createScene(canvas);
       if (!scene) { fallback(); return; }
+      const theme = new MutationObserver(scene.refreshPaper);
       const last = scene.last;
       let frame = 0;
       function paint(at: number) {
@@ -83,6 +84,8 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
         if (disposed || root.dataset.state === "static") return;
         if (!ok) return fallback();
         clearTimeout(timeout);
+        scene.refreshPaper();
+        theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
         scene.resize();
         finish(direct || media.matches || root.matches(":focus-within") || (firstField instanceof HTMLInputElement && !!firstField.value));
         observer = new ResizeObserver(scene.resize);
@@ -92,6 +95,7 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
         window.addEventListener("keydown", keydown);
       }).catch(() => { if (!disposed) fallback(); });
       return () => {
+        theme.disconnect();
         media.removeEventListener("change", change);
         window.removeEventListener("keydown", keydown);
       };

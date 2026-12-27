@@ -1,3 +1,4 @@
+import { checkThemes, nightSnapshot } from "./themes.mjs";
 import { checkBook, shot } from "./visuals.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
@@ -79,6 +80,9 @@ export async function check({url,api,anon,accounts,setup}) {
       await expect(page.locator(".atelier")).toHaveAttribute("data-state","open");
       await layout(page);
       await page.goto(url+"/login?manual=1");
+      await page.locator("#login-email").fill("");
+      await page.locator("#login-password").fill("");
+      await nightSnapshot(page,"47-dark-error",layout);
       console.log("PASS invalid login, form remains open");
     }
     if(who==="teacher" || who==="student"){
@@ -121,6 +125,7 @@ export async function check({url,api,anon,accounts,setup}) {
     }
   }
   try {
+    await checkThemes(browser,url,layout);
     const t=await login("teacher",1366), s=await login("student",390);
     await expect(t.locator('input[name=student_ids]')).toHaveCount(2);
     await expect(t.locator('main a[href^="/teacher/assignments/"]')).toHaveCount(8);
@@ -237,6 +242,7 @@ export async function check({url,api,anon,accounts,setup}) {
     await button(t,"Добавить пометку").click();
     await expect(t.locator(".marks li")).toHaveCount(1);
     await shot(t,"11-annotation");
+    await nightSnapshot(t,"44-dark-annotation",layout);
     await button(t,"Вернуть на исправление").click();
     await expect(t.locator(".s-returned")).toBeVisible();
     await s.reload();
@@ -250,6 +256,7 @@ export async function check({url,api,anon,accounts,setup}) {
     await expect(fix).toBeFocused();
     await expect(s.locator(".s-returned")).toBeVisible();
     await shot(s,"12-correction");
+    await nightSnapshot(s,"45-dark-fix",layout);
     await fix.fill("likes");
     await button(s,"Отправить исправления").click();
     await expect(s.locator(".s-fixed")).toBeVisible();
@@ -290,6 +297,7 @@ export async function check({url,api,anon,accounts,setup}) {
     console.log("PASS repeat seed preserves a changed example and the newly authored task");
     await layout(s);
     await shot(s,"14-revision");
+    await nightSnapshot(s,"46-dark-review",layout);
     await s.setViewportSize({width:320,height:720});
     await layout(s);
     await t.setViewportSize({width:390,height:844});
@@ -297,6 +305,7 @@ export async function check({url,api,anon,accounts,setup}) {
     await shot(t,"15-teacher-phone");
     const stranger=await login("otherStudent",320), outsider=await login("otherTeacher",1024);
     await expect(outsider.getByText("Новых работ нет.")).toBeVisible();
+    await nightSnapshot(outsider,"48-dark-empty",layout);
     await stranger.goto(url+"/student/mistakes");
     await expect(stranger.getByText("Ошибок пока нет.")).toBeVisible();
     for(const [page,path] of [[stranger,"/student/assignments/"+aid],[outsider,"/teacher/assignments/"+aid],[outsider,"/teacher/submissions/"+sid]]){

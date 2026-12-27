@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 import { enterDemo, signIn } from "@/app/actions";
 import { hasDemoLogin } from "@/lib/supabase/demo-login";
@@ -15,6 +16,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
   ];
   if (quick && book !== "1" && !error && !confirmed) return (
     <main className="choose-account">
+      <ThemeToggle />
       <div className="account-head">
         <p>Тетрадь с пометками</p>
         <h1>Выберите кабинет</h1>
@@ -81,6 +83,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
           )}
         </form>
       </Entrance>
+      <ThemeToggle />
     </main>
   );
 }

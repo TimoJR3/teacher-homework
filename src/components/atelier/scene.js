@@ -12,6 +12,8 @@ const surfaces = {sage,rose,iris,pen};
 export function createScene(stage) {
   const C = stage.getContext("2d");
   if (!C || !C.roundRect) return null;
+  // Match the native ink and paper to the DOM form, without filtering the cover artwork.
+  let dark = document.documentElement.dataset.theme === 'dark';
   const textures={}, tones={sage:['#93af99','#638572'],iris:['#bab2d5','#797099'],rose:['#dea19b','#a66860']};
   let tone='sage', frame=0, scale=1, compact=false, w=0, h=0;
   function waitArt(key){
@@ -26,7 +28,7 @@ export function createScene(stage) {
    if(border){ctx.lineWidth=1;ctx.strokeStyle=border;ctx.stroke()}
   }
   function shadowFor(ctx, size) {
-    return (blur=0,x=0,y=0,col='#482e1c53') => {
+    return (blur=0,x=0,y=0,col=(dark?'#06131099':'#482e1c53')) => {
       const factor = size();
       ctx.shadowColor=col;
       ctx.shadowOffsetX=factor*x;
@@ -39,25 +41,25 @@ export function createScene(stage) {
   // Inside title page is typeset at double resolution. Paper, ink and a single foil die.
   function titlePage(){
     const paper=sheet(440,586), c=paper.getContext('2d');c.scale(2,2);
-    c.fillStyle='#fffcf4';c.fillRect(0,0,440,586);
+    c.fillStyle=(dark?'#293834':'#fffcf4');c.fillRect(0,0,440,586);
     const x=215;
     c.textAlign="center";
     c.strokeStyle='#c6a066';c.lineWidth=1;
     c.beginPath();c.moveTo(106,185);c.lineTo(200,185);c.moveTo(230,185);c.lineTo(324,185);c.stroke();
     c.fillStyle='#b68742';c.beginPath();c.moveTo(x,176);c.lineTo(x+6,185);c.lineTo(x,194);c.lineTo(x-6,185);c.fill();
-    c.fillStyle='#263f37';c.font='56px Georgia, serif';c.fillText('Тетрадь',x,269);
+    c.fillStyle=(dark?'#edf2e8':'#263f37');c.font='56px Georgia, serif';c.fillText('Тетрадь',x,269);
     c.font='italic 33px Georgia, serif';c.fillText('с пометками',x,316);
     c.fillStyle='#c6a066';c.fillRect(106,356,218,1);
-    c.font='17px Georgia, serif';c.fillStyle='#6c6555';c.fillText('Английский язык',x,487);
+    c.font='17px Georgia, serif';c.fillStyle=(dark?'#cbd6c9':'#6c6555');c.fillText('Английский язык',x,487);
     return paper;
   }
-  const ink=titlePage();
+  let ink=titlePage();
   function rules(){
-   let paper=sheet(440,586), c=paper.getContext('2d');c.scale(2,2);c.fillStyle='#fffcf2';c.fillRect(0,0,440,586);
-   for(let y=42;y<570;y+=26){c.fillStyle='#89b4c23b';c.fillRect(0,y,440,1)}
-   c.fillStyle='#d57c6c47';c.fillRect(49,0,1.5,586);return paper
+   let paper=sheet(440,586), c=paper.getContext('2d');c.scale(2,2);c.fillStyle=(dark?'#293934':'#fffcf2');c.fillRect(0,0,440,586);
+   for(let y=42;y<570;y+=26){c.fillStyle=(dark?'#94bfa237':'#89b4c23b');c.fillRect(0,y,440,1)}
+   c.fillStyle=(dark?'#e89a8451':'#d57c6c47');c.fillRect(49,0,1.5,586);return paper
   }
-  const lines=rules();
+  let lines=rules();
   const parts=new Map();
   function cut(img,total){
    if(!img.width||!img.height)return;
@@ -96,13 +98,13 @@ export function createScene(stage) {
     C.scale(1.5,1.5);
     C.translate(40,332);
     const shadow=shadowFor(C, () => 1.5);
-   shadow(31,11,19,'#28382f42');box(C,0,-299,452,606,15,rgb[1]);shadow();
+   shadow(31,11,19,(dark?'#050e0c99':'#28382f42'));box(C,0,-299,452,606,15,rgb[1]);shadow();
    box(C,0,-300,452,603,14,rgb[0]);
    box(C,-6,-299,18,598,6,grad(C,-6,0,10,0,[[0,rgb[1]],[.36,rgb[0]],[1,rgb[1]]]));
-   for(let j=7;j>=0;j--)box(C,6+j*.11,-293+j*.97,440,586,11,j%2?'#e1d4b8':'#fbf2da');
+   for(let j=7;j>=0;j--)box(C,6+j*.11,-293+j*.97,440,586,11,j%2?(dark?'#495a51':'#e1d4b8'):(dark?'#75877a':'#fbf2da'));
    ['#d8b27d','#c98e81','#98a8c9'].forEach((col,j)=>box(C,433,-238+j*65,37,48,6,col));
-   box(C,6,-294,440,586,11,grad(C,0,0,455,0,[[0,'#c7bca6'],[.12,'#fcf9ee'],[.7,'#fffdf5'],[1,'#f4eddd']]));
-   C.fillStyle='#c587654d';C.fillRect(45,-294,1,585);
+   box(C,6,-294,440,586,11,grad(C,0,0,455,0,dark?[[0,'#121f1c'],[.12,'#263631'],[.7,'#293934'],[1,'#23332d']]:[[0,'#c7bca6'],[.12,'#fcf9ee'],[.7,'#fffdf5'],[1,'#f4eddd']]));
+   C.fillStyle=(dark?'#ce99804d':'#c587654d');C.fillRect(45,-294,1,585);
 
   }
 
@@ -143,8 +145,8 @@ export function createScene(stage) {
          C.save();C.beginPath();C.moveTo(x,-l);
          for(let r=j+1;r<=end;r++)C.lineTo(points[r][0],-points[r][1]);
          for(let r=end;r>=j;r--)C.lineTo(points[r][0],points[r][1]);C.closePath();
-         C.fillStyle='#fffcf2';C.fill();
-         C.beginPath();C.lineWidth=.9;C.strokeStyle='#89b4c23b';
+         C.fillStyle=(dark?'#293934':'#fffcf2');C.fill();
+         C.beginPath();C.lineWidth=.9;C.strokeStyle=(dark?'#94bfa237':'#89b4c23b');
          for(let k=42;k<570;k+=26){
             let frac=k/293-1;C.moveTo(x,l*frac);
             for(let r=j+1;r<=end;r++)C.lineTo(points[r][0],points[r][1]*frac)
@@ -154,7 +156,7 @@ export function createScene(stage) {
          if(j<=margin&&end>margin){
            let lo=Math.floor(margin),pct=margin-lo;
            let xx=mix(points[lo][0],points[lo+1][0],pct),hh=mix(points[lo][1],points[lo+1][1],pct);
-           C.fillStyle='#d57c6c47';C.fillRect(xx,-hh,1.3,hh*2)
+           C.fillStyle=(dark?'#e89a8451':'#d57c6c47');C.fillRect(xx,-hh,1.3,hh*2)
          }
          C.restore();j=end-1;continue
        }
@@ -207,15 +209,15 @@ export function createScene(stage) {
    for(let t=0;t<=48;t++){let q=t/48,z=bz+4.52*q*Math.sin(alpha);pts.push([xy(bx+4.52*q*Math.cos(alpha),z),len(z)*3])}
    const flip=far<near;
    function coverMotion(){
-    C.save();shadow(6+22*Math.sin(alpha),6+Math.sin(alpha)*42,6+Math.sin(alpha)*15,'#35261352');pageShadow(pts,rgb[1]);shadow();
+    C.save();shadow(6+22*Math.sin(alpha),6+Math.sin(alpha)*42,6+Math.sin(alpha)*15,(dark?'#050e0c80':'#35261352'));pageShadow(pts,rgb[1]);shadow();
     C.save();C.translate(4.5*Math.sin(alpha),3*Math.cos(alpha));pageShadow(pts,rgb[1]);C.restore();
     C.save();coverPath(pts);C.lineWidth=1.6+Math.sin(alpha)*3.1;C.strokeStyle=rgb[1];C.stroke();C.restore();
     drape(flip?null:textures[tone],pts,false,rgb[0]);
     if(flip){
-      pageShadow(pts,grad(C,far,0,near,0,[[0,'#fff8e44d'],[.13,'#fff8e425'],[.64,'#faf8f216'],[.93,'#654a2511'],[1,'#29170c59']]));
+      pageShadow(pts,grad(C,far,0,near,0,dark?[[0,'#d7e8d317'],[.64,'#d6ecdf06'],[1,'#06100b78']]:[[0,'#fff8e44d'],[.13,'#fff8e425'],[.64,'#faf8f216'],[.93,'#654a2511'],[1,'#29170c59']]));
       if(near-far>2){
         const lining=pts.map(([x,h],i)=>[x+(near-far)*(.021-.044*(1-i/48)),h*.977]);
-        pageShadow(lining,grad(C,far,0,near,0,[[0,'#eeead7'],[.55,'#faf7e6'],[.98,'#e1d6be'],[1,'#c7bca9']]));
+        pageShadow(lining,grad(C,far,0,near,0,dark?[[0,'#344740'],[.55,'#30443b'],[.98,'#24362f'],[1,'#17221e']]:[[0,'#eeead7'],[.55,'#faf7e6'],[.98,'#e1d6be'],[1,'#c7bca9']]));
       }
     }
     if(!flip&&far-near>1){
@@ -234,12 +236,12 @@ export function createScene(stage) {
     const x0=p[0][0]-.8,x1=left+11*k;
     if(x1>x0+.1){
      const edge=p[0][1];C.save(); C.beginPath(); C.moveTo(x0,-edge); C.lineTo(x1,-293*k); C.lineTo(x1,292*k); C.lineTo(x0,edge); C.closePath();
-     C.fillStyle=grad(C,x0,0,x1,0,[[0,'#ece3cd'],[.46,'#b5a689'],[.56,'#bfb49c'],[1,'#e1dac6']]);C.fill();C.restore()
+     C.fillStyle=grad(C,x0,0,x1,0,dark?[[0,'#273b32'],[.46,'#111f19'],[.56,'#16251f'],[1,'#293d34']]:[[0,'#ece3cd'],[.46,'#b5a689'],[.56,'#bfb49c'],[1,'#e1dac6']]);C.fill();C.restore()
     }
     let rising=Math.min(1,Math.max(0,(v.at(-1)-.2)/4.3)),reversed=p.at(-1)[0]<p[0][0];
-    C.save();shadow(4+22*rising,2+rising*51,4+rising*7,'#3827164d');pageShadow(p,'#dcd0b4');shadow();
-    drape(reversed?ink:lines,p,reversed,'#fffaee');
-    if(reversed)pageShadow(p,grad(C,p.at(-1)[0],0,p[0][0],0,[[0,'#fff2dc05'],[.71,'#e0ca9f0c'],[1,'#8e735a4d']]));
+    C.save();shadow(4+22*rising,2+rising*51,4+rising*7,(dark?'#05110d8c':'#3827164d'));pageShadow(p,(dark?'#45554f':'#dcd0b4'));shadow();
+    drape(reversed?ink:lines,p,reversed,(dark?'#2d3f38':'#fffaee'));
+    if(reversed)pageShadow(p,grad(C,p.at(-1)[0],0,p[0][0],0,dark?[[0,'#fff2dc05'],[.71,'#e0ca9f03'],[1,'#07140fcc']]:[[0,'#fff2dc05'],[.71,'#e0ca9f0c'],[1,'#8e735a4d']]));
     if(rising>0){
      const min=Math.min(...p.map(o=>o[0])),max=Math.max(...p.map(o=>o[0]));
      if(max>min+.1)pageShadow(p,grad(C,min,0,max,0,[[0,'rgba(76,51,25,'+rising*.18+')'],[.31,'rgba(76,51,25,'+rising*.04+')'],[1,'rgba(76,51,25,'+rising*.22+')']]))
@@ -269,6 +271,20 @@ export function createScene(stage) {
       }
       return ok;
     }),
+    refreshPaper() {
+      const next = document.documentElement.dataset.theme === 'dark';
+      if (dark === next) return;
+      dark = next;
+      parts.delete(ink);
+      parts.delete(lines);
+      ink = titlePage();
+      lines = rules();
+      cut(ink,16);
+      cut(lines,16);
+      paintBack();
+      if (desk) paintStationery();
+      draw();
+    },
     async color(key) {
       requested = key;
       if (!parts.has(textures[key])) {
