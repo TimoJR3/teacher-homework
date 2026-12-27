@@ -27,6 +27,11 @@ html[data-theme=dark] .theme-toggle .to-light { display: grid; }
 @media (hover:hover) { body .theme-toggle:hover { background: #e4eee6; } }
 @media (max-width: 650px) {
   .desk-header .user { gap: 1px; }
+  .desk-header .theme-toggle:focus-visible { outline-offset: -3px; }
+}
+@media (min-width: 371px) and (max-width: 420px) {
+  /* Keep the same header height when adding the toggle beside the text label. */
+  .desk-header .logout svg { display: none; }
 }
 @media (max-width: 370px) {
   .desk-header .logout { width: 44px; justify-content: center; }

@@ -67,6 +67,8 @@ export async function check({url,api,anon,accounts,setup}) {
     if(width===320) {
       expect(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
       expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==="running").length)).toBe(0);
+      await nightSnapshot(page,"38-dark-reduced",layout);
+      expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==="running").length)).toBe(0);
     }
     if(who==="otherStudent" || who==="otherTeacher") {
       await page.goto(url+"/login?manual=1");
@@ -79,10 +81,9 @@ export async function check({url,api,anon,accounts,setup}) {
       await expect(page.locator(".banner[role=alert]")).toBeVisible();
       await expect(page.locator(".atelier")).toHaveAttribute("data-state","open");
       await layout(page);
-      await page.goto(url+"/login?manual=1");
-      await page.locator("#login-email").fill("");
-      await page.locator("#login-password").fill("");
       await nightSnapshot(page,"47-dark-error",layout);
+      await expect(page.locator(".banner[role=alert]")).toBeVisible();
+      await page.goto(url+"/login?manual=1");
       console.log("PASS invalid login, form remains open");
     }
     if(who==="teacher" || who==="student"){
@@ -325,6 +326,7 @@ export async function check({url,api,anon,accounts,setup}) {
     await expect(fallback.locator(".atelier")).toHaveAttribute("data-state","static");
     await expect(fallback.locator("#demo-teacher")).toBeVisible();
     await layout(fallback);
+    await nightSnapshot(fallback,"49-dark-fallback",layout);
     await fallback.close();
     console.log("PASS static form if 2D canvas unavailable");
     expect(errors).toEqual([]);

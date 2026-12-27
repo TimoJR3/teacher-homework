@@ -241,7 +241,7 @@ export function createScene(stage) {
     let rising=Math.min(1,Math.max(0,(v.at(-1)-.2)/4.3)),reversed=p.at(-1)[0]<p[0][0];
     C.save();shadow(4+22*rising,2+rising*51,4+rising*7,(dark?'#05110d8c':'#3827164d'));pageShadow(p,(dark?'#45554f':'#dcd0b4'));shadow();
     drape(reversed?ink:lines,p,reversed,(dark?'#2d3f38':'#fffaee'));
-    if(reversed)pageShadow(p,grad(C,p.at(-1)[0],0,p[0][0],0,dark?[[0,'#fff2dc05'],[.71,'#e0ca9f03'],[1,'#07140fcc']]:[[0,'#fff2dc05'],[.71,'#e0ca9f0c'],[1,'#8e735a4d']]));
+    if(reversed)pageShadow(p,grad(C,p.at(-1)[0],0,p[0][0],0,dark?[[0,'#07140f00'],[.71,'#07140f00'],[.92,'#07140f52'],[1,'#07140fd1']]:[[0,'#fff2dc05'],[.71,'#e0ca9f0c'],[1,'#8e735a4d']]));
     if(rising>0){
      const min=Math.min(...p.map(o=>o[0])),max=Math.max(...p.map(o=>o[0]));
      if(max>min+.1)pageShadow(p,grad(C,min,0,max,0,[[0,'rgba(76,51,25,'+rising*.18+')'],[.31,'rgba(76,51,25,'+rising*.04+')'],[1,'rgba(76,51,25,'+rising*.22+')']]))
