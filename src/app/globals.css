@@ -441,3 +441,9 @@ ins { color: var(--stamp-green); text-decoration: none; font: 700 22px/1 var(--h
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
+
+/* Keep the clickable area fixed while the focus or hover indicator changes. */
+@media (hover: hover) and (prefers-reduced-motion:no-preference) {
+  .wrap .list > a { transform:none; transition:box-shadow .16s ease; }
+  .wrap .list > a:hover { transform:none; box-shadow:0 4px 14px #26463730; }
+}

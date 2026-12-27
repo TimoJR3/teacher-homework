@@ -17,6 +17,35 @@ export async function check({url,api,anon,accounts}) {
       nodes=>nodes.filter(n=>n.getClientRects().length && !n.labels?.length && !n.getAttribute("aria-label")).map(n=>n.name)
     )).toEqual([]);
   }
+  async function checkMotion(page,link) {
+    await link.scrollIntoViewIfNeeded();
+    await page.mouse.move(0,0);
+    await link.evaluate(el => {
+      const frames=[];
+      el.addEventListener("transitionrun", ev=>{
+        if (ev.propertyName!=="box-shadow") return;
+        el.dataset.changed="yes";
+        let start;
+        function sample(now){
+          if(start===undefined)start=now;
+          frames.push(now);
+          if(now-start<200)requestAnimationFrame(sample);
+          else {
+            const gaps=frames.slice(1).map((t,i)=>Math.round((t-frames[i])*10)/10);
+            el.dataset.samples=JSON.stringify({frames:frames.length,maxGapMs:Math.max(...gaps),over50ms:gaps.filter(g=>g>50).length});
+          }
+        }
+        requestAnimationFrame(sample);
+      });
+    });
+    const before=await link.boundingBox();
+    await link.hover();
+    await expect(link).toHaveAttribute("data-changed","yes");
+    await expect(link).toHaveAttribute("data-samples",/.+/);
+    const after=await link.boundingBox();
+    assert.ok(before && after && Math.abs(after.y-before.y)<1 && Math.abs(after.x-before.x)<1);
+    console.log("PASS card hover, no position shift. 200ms Chromium sample",await link.getAttribute("data-samples"));
+  }
   async function login(who,width) {
     const context = await browser.newContext({viewport:{width,height:850},reducedMotion:width===320?"reduce":"no-preference"});
     const page=await context.newPage();
@@ -91,7 +120,9 @@ export async function check({url,api,anon,accounts}) {
     await button(s,"Сдать работу").click();
     await expect(s.locator("main .s-submitted")).toBeVisible();
     await t.reload();
-    await t.locator('main a[href^="/teacher/submissions/"]').first().click();
+    const reviewLink=t.locator('main a[href^="/teacher/submissions/"]').first();
+    await checkMotion(t,reviewLink);
+    await reviewLink.click();
     await t.waitForURL(/\/teacher\/submissions\/[0-9a-f-]+$/);
     const sid=t.url().split("/").pop();
     const likes=t.locator(".essay.teacher").getByRole("button",{name:/^like, позиция /});
@@ -112,7 +143,11 @@ export async function check({url,api,anon,accounts}) {
     assert.equal(await s.locator(".essay > span").first().textContent(),"I like apples. She ");
     console.log("PASS original text and mark offsets");
     await layout(s);
-    await s.locator('input[name^="fix_"]').fill("likes");
+    const fix=s.locator('input[name^="fix_"]');
+    await button(s,"Отправить исправления").click();
+    await expect(fix).toBeFocused();
+    await expect(s.locator(".s-returned")).toBeVisible();
+    await fix.fill("likes");
     await button(s,"Отправить исправления").click();
     await expect(s.locator(".s-fixed")).toBeVisible();
     await t.reload();
@@ -129,6 +164,11 @@ export async function check({url,api,anon,accounts}) {
       await expect(page.locator(".fix-given")).toContainText("likes");
       await layout(page);
     }
+    const accepted = await apiSession("student");
+    const {data: saved,error: readError}=await accepted.from("marks").select("start_offset,end_offset,quote,student_fix").eq("submission_id",sid).single();
+    assert.ifError(readError);
+    assert.deepEqual(saved,{start_offset:19,end_offset:23,quote:"like",student_fix:"likes"});
+    console.log("PASS new session reads the accepted mark from Postgres");
     await s.goto(url+"/student/mistakes");
     await s.locator(".revision > summary").filter({hasText:"Present Simple"}).click();
     await s.locator(".revision-card > summary").click();
