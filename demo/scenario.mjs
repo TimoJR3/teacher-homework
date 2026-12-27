@@ -85,7 +85,7 @@ export async function check({url,api,anon,accounts}) {
     await t.locator('main a[href^="/teacher/submissions/"]').first().click();
     await t.waitForURL(/\/teacher\/submissions\/[0-9a-f-]+$/);
     const sid=t.url().split("/").pop();
-    const likes=t.locator(".essay.teacher").getByRole("button",{name:"like",exact:true});
+    const likes=t.locator(".essay.teacher").getByRole("button",{name:/^like, позиция /});
     await expect(likes).toHaveCount(2);
     await likes.nth(1).focus();
     await likes.nth(1).press("Enter");

@@ -98,7 +98,13 @@ enabled = false
   }
 } catch(error) {
   // CLI output may contain keys. Never include it in build logs.
-  if(error.cmd?.includes("supabase ")) throw Error("Local Supabase CLI failed (exit "+error.status+"). Check CLI, Docker and available ports.");
+  if(error.cmd?.includes("supabase ")) {
+    const reason=String(error.stderr??"").split("\n")
+      .filter(s=>/error|failed|refused|missing|unknown|invalid|not found|unhealthy/i.test(s))
+      .filter(s=>!/secret|auth|key|eyJ|bearer|password|token|postgres:|https?:/i.test(s))
+      .slice(-6).map(s=>s.slice(0,200));
+    throw Error("Local Supabase CLI failed (exit "+error.status+"). "+reason.join(" "));
+  }
   throw error;
 } finally {
   if(server && server.exitCode===null) server.kill();

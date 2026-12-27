@@ -70,7 +70,7 @@ export function Annotator({ body, marks, topics, action }: Props) {
               type="button"
               className={`w${selected ? " sel" : ""}`}
               aria-pressed={selected}
-              aria-description={`Позиция ${t.start + 1} в тексте`}
+              aria-label={`${t.text}, позиция ${t.start + 1} в тексте`}
               data-offset={t.start}
               onClick={() => pick(i)}
             >
