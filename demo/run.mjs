@@ -80,6 +80,16 @@ enabled = false
     update public.profiles set role='teacher' where id in ('${teacher.id}','${otherTeacher.id}');
     insert into demo_private.roster values ('${teacher.id}','${student.id}'), ('${otherTeacher.id}','${otherStudent.id}');
     commit;`);
+  if(test) {
+    // Detect a stale PostgREST schema cache or incompatible CLI before starting Next.
+    const probe=createClient(api,keys.ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    const auth=await probe.auth.signInWithPassword({email:teacher.email,password:teacher.password});
+    if(auth.error) throw Error("Teacher test login failed: "+auth.error.code);
+    const me=await probe.from("profiles").select("role").eq("id",teacher.id).single();
+    if(me.error || me.data?.role!=="teacher") throw Error("Test profile not readable: "+(me.error?.code??"unexpected role"));
+    await probe.auth.signOut({scope:"local"});
+    console.log("PASS own teacher profile via PostgREST");
+  }
   console.log("Local accounts and policies installed");
   cmd("npm",["run","build"]);
   server=spawn(process.execPath,[resolve("node_modules/next/dist/bin/next"),"start","-H","127.0.0.1","-p","3337"],{env,stdio:"inherit"});

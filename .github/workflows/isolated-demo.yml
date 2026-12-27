@@ -24,7 +24,9 @@ jobs:
       - run: npm run lint
       - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
         with:
-          version: 2.108.0
+          version: latest
+          github-token: ${{ github.token }}
+      - run: supabase --version
       - run: npm install --prefix demo --no-audit --no-fund
       - run: demo/node_modules/.bin/playwright install --only-shell chromium
       - run: node demo/run.mjs --test
