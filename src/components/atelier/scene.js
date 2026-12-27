@@ -114,7 +114,7 @@ export function createScene(stage) {
    const ratio=stage.width/w;
    C.setTransform(1,0,0,1,0,0);C.clearRect(0,0,stage.width,stage.height);
    C.imageSmoothingEnabled=true;
-   C.imageSmoothingQuality=moving?'low':'high';
+   C.imageSmoothingQuality=moving?'low':'medium';
    C.setTransform(ratio*scale,0,0,ratio*scale,stage.width/2,stage.height/2);
    C.rotate(rot);C.translate(-cx*100,0);
    function xy(x,z){return (x-cx)*(2000/(cz-z))+cx*100}
@@ -253,7 +253,7 @@ export function createScene(stage) {
   // The HTML form and all CSS dimensions stay at native resolution.
   let moving = false;
   function setResolution() {
-    const maxWidth = moving ? 1440 : 2720;
+    const maxWidth = moving ? 1280 : 2720;
     const density = Math.min(Math.max(window.devicePixelRatio || 1, moving ? 1 : 1.5), 2.5, maxWidth / w);
     const width = Math.round(w * density), height = Math.round(h * density);
     if (stage.width !== width) stage.width = width;
@@ -295,7 +295,7 @@ export function createScene(stage) {
     },
     render(sample) {
       frame = sample;
-      const inMotion = sample > 1 && sample < animation.length - 2;
+      const inMotion = sample > 0 && sample < animation.length - 1;
       if (moving !== inMotion) {
         moving = inMotion;
         setResolution();

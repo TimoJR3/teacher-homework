@@ -97,7 +97,7 @@ enabled = false
     await check({url,api,anon:keys.ANON_KEY,accounts,setup});
   } else {
     console.log("Закрытое локальное демо",url);
-    console.log("Выберите «Я преподаватель» или «Я ученик» в двух профилях браузера.");
+    console.log("Выберите «София» и «Анна» в двух профилях браузера.");
     const stop=()=>server.kill();
     process.once("SIGINT",stop); process.once("SIGTERM",stop);
     await done;

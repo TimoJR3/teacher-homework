@@ -137,6 +137,9 @@ export async function check({url,api,anon,accounts,setup}) {
     await shot(t,"18-sofia-phone",false);
     await t.setViewportSize({width:1366,height:850}); await layout(t);
     await shot(t,"09-teacher");
+    await s.setViewportSize({width:1280,height:850}); await layout(s);
+    await shot(s,"23-anna-desktop",false);
+    await s.setViewportSize({width:390,height:850});
     await s.goto(url+"/student/mistakes");
     await expect(s.locator(".mistake-group")).toHaveCount(3);
     await expect(s.locator("main:visible")).toContainText("Present Simple");
@@ -215,7 +218,10 @@ export async function check({url,api,anon,accounts,setup}) {
     await button(s,"Сдать работу").click();
     await expect(s.locator("main .s-submitted")).toBeVisible();
     await t.reload();
-    const reviewLink=t.locator('main a[href^="/teacher/submissions/"]').filter({hasText:title});
+    await expect(t).toHaveURL(url+"/teacher/assignments/"+aid);
+    await expect(t.getByRole("heading",{name:title})).toBeVisible();
+    const reviewLink=t.locator('main a[href^="/teacher/submissions/"]');
+    await expect(reviewLink).toHaveCount(1);
     await checkMotion(t,reviewLink);
     await reviewLink.click();
     await t.waitForURL(/\/teacher\/submissions\/[0-9a-f-]+$/);

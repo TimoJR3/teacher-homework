@@ -266,4 +266,4 @@ body:has(.desk-header) {
 }
 
 .short-name { display:none; }
-@media (max-width:680px) { .short-name{display:inline; font-weight:600;} .desk-demo{font-size:.76rem;} }
+@media (max-width:650px) { .short-name{display:inline; font-weight:600;} .desk-demo{font-size:.76rem;} }
