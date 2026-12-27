@@ -47,17 +47,20 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
     <>
       <Header profile={profile} />
       <ErrorBanner error={error} />
-      <div className="cols">
+      <div className="cols teacher-home">
         <main className="stack">
-          <h1>Ждут проверки: {waiting.length}</h1>
+          <div className="teacher-intro">
+            <h1>На проверке · {waiting.length}</h1>
+            <a className="btn primary" href="#new-assignment">Новое задание</a>
+          </div>
           {waiting.length ? (
             <div className="list">{waiting.map(row)}</div>
           ) : (
-            <p className="muted">Новых работ нет.</p>
+            <p className="muted quiet">Новых работ нет.</p>
           )}
 
           <h2>Проверенные</h2>
-          {rest.length ? <div className="list">{rest.map(row)}</div> : <p className="muted">Пока нет.</p>}
+          {rest.length ? <div className="list">{rest.map(row)}</div> : <p className="muted">Здесь появятся принятые работы и работы на исправлении.</p>}
 
           <h2>Задания</h2>
           {assignments?.length ? (
@@ -76,11 +79,11 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
               ))}
             </div>
           ) : (
-            <p className="muted">Заданий пока нет. Заполните форму нового задания.</p>
+            <p className="muted">Укажите тему и выберите ученика в форме «Новое задание».</p>
           )}
         </main>
 
-        <aside className="stack">
+        <aside className="stack form-anchor" id="new-assignment">
           <AssignmentForm action={createAssignment} students={(students ?? []) as Profile[]} />
 
           <div className="stack">

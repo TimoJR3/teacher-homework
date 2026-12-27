@@ -1,37 +1,32 @@
 import { signIn } from "@/app/actions";
 import { ErrorBanner } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { Entrance } from "@/components/atelier/entrance";
 
 export default async function LoginPage(props: PageProps<"/login">) {
   const { error, confirmed } = await props.searchParams;
   return (
-    <main className="stack auth">
-      <p className="demo-label">Закрытое демо</p>
-      <h1>Тетрадь с пометками</h1>
-      <p className="muted">Войдите с тестовой почтой и паролем. Для второго кабинета откройте отдельный профиль браузера.</p>
-      <ErrorBanner error={error} />
-      {confirmed ? (
-        <p className="notice" role="status">
-          Почта подтверждена. Войдите с почтой и паролем, которые указали при регистрации.
-        </p>
-      ) : null}
-
-      <form action={signIn} className="panel">
-        <h2>Вход</h2>
-        <label>
-          Почта
-          <input type="email" name="email" id="login-email" required autoComplete="email" />
-        </label>
-        <label>
-          Пароль
-          <input type="password" name="password" id="login-password" required autoComplete="current-password" />
-        </label>
-        <SubmitButton className="btn primary" pendingText="Вхожу…">
-          Войти
-        </SubmitButton>
-      </form>
-
-      <p className="muted small">Используйте только вымышленные данные.</p>
+    <main className="notebook-auth">
+      <div className="login-banner">
+        <ErrorBanner error={error} />
+        {confirmed ? <p role="status">Почта подтверждена. Войдите в кабинет.</p> : null}
+      </div>
+      <Entrance direct={!!error || !!confirmed}>
+        <form action={signIn} aria-labelledby="entry-title">
+          <div className="entry-title">
+            <p>Тетрадь с пометками</p>
+            <h1 id="entry-title">Вход в кабинет</h1>
+          </div>
+          <label>Почта
+            <input type="email" name="email" id="login-email" required autoCapitalize="none" autoComplete="username" />
+          </label>
+          <label>Пароль
+            <input type="password" name="password" id="login-password" required autoComplete="current-password" />
+          </label>
+          <SubmitButton className="btn primary" pendingText="Вхожу…">Войти</SubmitButton>
+          <p className="entry-tip">Используйте тестовый аккаунт преподавателя или ученика.</p>
+        </form>
+      </Entrance>
     </main>
   );
 }

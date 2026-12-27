@@ -1,0 +1,74 @@
+body:has(.notebook-auth) {
+  background:
+    radial-gradient(ellipse at 28% 19%, #fff6e4 0%, transparent 57%),
+    radial-gradient(ellipse at 100% 100%, #e1e9dc, transparent 53%), #f2ebdf;
+}
+.wrap:has(.notebook-auth) { padding:0; max-width:none; }
+.notebook-auth {
+  position:relative; display:grid; place-content:center; min-height:100svh; padding:12px 0 28px;
+  grid-template-columns:minmax(0,1fr); justify-items:center; overflow-wrap:normal;
+}
+.login-banner { width:min(90vw,600px); text-align:center; z-index:1; }
+.login-banner:empty { display:none; }
+.atelier { width:min(100%,1150px,max(715px,calc((100svh - 102px)*1.47))); position:relative; }
+.desk { position:relative; height:auto; aspect-ratio:1030/700; }
+.desk canvas { display:block; position:absolute; inset:0; width:100%; height:100%; }
+.atelier[data-state=closed] canvas { cursor:pointer; }
+.book-form {
+  position:absolute; width:var(--page-width, min(78vw,326px)); left:calc(50% + var(--page-offset,0px));
+  top:50%; transform:translate(-50%,-50%); container-type:inline-size;
+}
+.atelier:is([data-state=loading],[data-state=static]) .book-form {
+  left:50%; padding:clamp(20px,5vw,40px); width:min(92vw,410px); border-radius:8px 17px 17px 8px;
+  border-left:7px solid #91ae9b; background:#fffdf6; box-shadow:0 12px 36px #5a412018;
+}
+@media (scripting:enabled) {
+  .atelier[data-state=loading] .book-form { animation:paper-ready .01s 2.3s both; }
+  @keyframes paper-ready { from { visibility:hidden } to { visibility:visible } }
+}
+.atelier:is([data-state=closed],[data-state=opening],[data-state=closing]) .book-form {
+  visibility:hidden; opacity:0;
+}
+.atelier[data-state=open] .book-form { transition:opacity 230ms ease-out; }
+.book-form form { display:grid; gap:clamp(10px,5.4cqw,21px); }
+.entry-title { text-align:center; }
+.entry-title p { font:500 clamp(20px,8.6cqw,30px)/1.1 var(--font-hand),cursive; color:#56715e; }
+.entry-title h1 {
+  font:400 clamp(22px,12.1cqw,43px)/1.12 var(--serif); margin-top:5px; letter-spacing:-.034em;
+}
+.book-form label { font-size:clamp(14px,5cqw,16px); color:#324c40; font-weight:700; }
+.book-form input:is([type=email],[type=password]) {
+  border:1px solid #bebfaf; border-radius:9px; background:#ffffffb5; height:clamp(44px,15cqw,50px);
+  font-weight:400;
+}
+.book-form .btn.primary { min-height:46px; font-size:17px; }
+.entry-tip { font-size:clamp(13px,4.7cqw,15px); max-width:32ch; text-align:center; justify-self:center; line-height:1.35; color:#4c6056; }
+.book-tools { display:flex; justify-content:center; align-items:center; min-height:52px; gap:16px; }
+.book-tools > * { display:none; }
+.atelier[data-state=closed] :is(.book-toggle,.book-colors,.skip),
+.atelier:is([data-state=opening],[data-state=closing]) .skip,
+.atelier[data-state=open] .close { display:inline-flex; align-items:center; }
+.book-toggle.btn.primary { gap:14px; padding-inline:24px; min-height:48px; }
+.book-link { background:none; border:0; font-weight:700; color:#3d594b; text-decoration:underline; text-decoration-color:#839587; text-underline-offset:5px; cursor:pointer; padding:10px 12px; min-height:46px; }
+.book-link:hover { text-decoration-color:currentColor; }
+.book-colors button { background:none; border:0; width:44px; height:46px; display:grid; place-items:center; cursor:pointer; padding:0; border-radius:50%; }
+.book-colors button::before { content:""; display:block; width:25px; height:25px; border-radius:50%; background:#93b59e; box-shadow:inset 0 1px 3px #35302326,0 1px 3px #62573722; }
+.book-colors [data-color=iris]::before { background:#bcb3d8; }
+.book-colors [data-color=rose]::before { background:#e5a59b; }
+.book-colors [aria-pressed=true]::before { outline:2px solid #415f4e; outline-offset:3px; }
+@media(max-width:714px) {
+  .desk { aspect-ratio:auto; height:clamp(427px,min(139vw,100svh - 132px),722px); }
+  .book-tools { flex-wrap:wrap; gap:0 8px; max-width:415px; margin:auto; min-height:100px; align-content:center; }
+  .book-colors { width:100%; justify-content:center; margin-bottom:6px; }
+  .book-toggle.btn.primary { font-size:15px; gap:7px; padding-inline:14px; }
+  .book-link { font-size:15px; padding-inline:7px; }
+  .notebook-auth { padding-block:8px 18px; }
+}
+@container (max-width:235px) {
+  .book-form form { gap:9px; }
+  .entry-title p { font-size:19px; }
+  .entry-tip { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .atelier .book-tools { visibility:hidden; min-height:0; height:0; }
+}

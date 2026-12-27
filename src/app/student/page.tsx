@@ -84,7 +84,7 @@ export default async function StudentHome(props: PageProps<"/student">) {
           {list.length === 0 ? (
             <section className="stack">
               <h2>Заданий пока нет</h2>
-              <p className="muted">Когда преподаватель задаст работу, она появится здесь. Дальше всё идёт так:</p>
+              <p className="muted">Задания появятся здесь, как только преподаватель их отправит.</p>
               <ol className="howto">
                 <li>
                   <b>Задание</b>
@@ -96,7 +96,7 @@ export default async function StudentHome(props: PageProps<"/student">) {
                 </li>
                 <li>
                   <b>Проверка</b>
-                  <span>Ошибки обводят и подписывают тему и комментарий.</span>
+                  <span>Преподаватель выделяет ошибки и оставляет подсказки.</span>
                 </li>
                 <li>
                   <b>Исправление</b>

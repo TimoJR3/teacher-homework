@@ -1,3 +1,4 @@
+import { checkBook, shot } from "./visuals.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import assert from "node:assert/strict";
@@ -54,11 +55,21 @@ export async function check({url,api,anon,accounts}) {
     await page.goto(url+"/");
     await expect(page).toHaveURL(url+"/login");
     await layout(page);
-    await page.keyboard.press("Tab");
+    await checkBook(page,width);
+    await layout(page);
     await expect(page.locator("#login-email")).toBeFocused();
     if(width===320) {
       expect(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
       expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==="running").length)).toBe(0);
+    }
+    if(width===1024) {
+      await page.locator("#login-email").fill("nobody@example.test");
+      await page.locator("#login-password").fill("invalid-for-test");
+      await button(page,"Войти").click();
+      await expect(page.locator(".banner[role=alert]")).toBeVisible();
+      await expect(page.locator(".atelier")).toHaveAttribute("data-state","open");
+      await layout(page);
+      console.log("PASS invalid login, form remains open");
     }
     await page.locator("#login-email").fill(accounts[who].email);
     await page.locator("#login-password").fill(accounts[who].password);
@@ -99,6 +110,7 @@ export async function check({url,api,anon,accounts}) {
     const t=await login("teacher",1366), s=await login("student",390);
     await expect(t.getByText("Новых работ нет.")).toBeVisible();
     await expect(t.locator('input[name=student_ids]')).toHaveCount(1);
+    await shot(t,"09-teacher");
     await s.goto(url+"/student/mistakes");
     await expect(s.getByText("Ошибок пока нет.")).toBeVisible();
     await s.goto(url+"/student");
@@ -114,6 +126,7 @@ export async function check({url,api,anon,accounts}) {
     await t.waitForURL(/\/teacher\/assignments\/[0-9a-f-]+$/);
     const aid=t.url().split("/").pop();
     await s.reload();
+    await shot(s,"10-student");
     await s.locator('main a[href="/student/assignments/'+aid+'"]').first().click();
     console.log("PASS targeted assignment");
     await s.locator("#submission-body").fill(phrase);
@@ -135,6 +148,7 @@ export async function check({url,api,anon,accounts}) {
     await t.locator("#comment").fill("Check the ending after she.");
     await button(t,"Добавить пометку").click();
     await expect(t.locator(".marks li")).toHaveCount(1);
+    await shot(t,"11-annotation");
     await button(t,"Вернуть на исправление").click();
     await expect(t.locator(".s-returned")).toBeVisible();
     await s.reload();
@@ -147,6 +161,7 @@ export async function check({url,api,anon,accounts}) {
     await button(s,"Отправить исправления").click();
     await expect(fix).toBeFocused();
     await expect(s.locator(".s-returned")).toBeVisible();
+    await shot(s,"12-correction");
     await fix.fill("likes");
     await button(s,"Отправить исправления").click();
     await expect(s.locator(".s-fixed")).toBeVisible();
@@ -164,6 +179,7 @@ export async function check({url,api,anon,accounts}) {
       await expect(page.locator(".fix-given")).toContainText("likes");
       await layout(page);
     }
+    await shot(t,"13-accepted");
     const accepted = await apiSession("student");
     const {data: saved,error: readError}=await accepted.from("marks").select("start_offset,end_offset,quote,student_fix").eq("submission_id",sid).single();
     assert.ifError(readError);
@@ -175,10 +191,12 @@ export async function check({url,api,anon,accounts}) {
     await expect(s.locator(".revision-card")).toContainText("likes");
     await expect(s.locator("main")).not.toContainText("went");
     await layout(s);
+    await shot(s,"14-revision");
     await s.setViewportSize({width:320,height:720});
     await layout(s);
     await t.setViewportSize({width:390,height:844});
     await layout(t);
+    await shot(t,"15-teacher-phone");
     const stranger=await login("otherStudent",320), outsider=await login("otherTeacher",1024);
     for(const [page,path] of [[stranger,"/student/assignments/"+aid],[outsider,"/teacher/assignments/"+aid],[outsider,"/teacher/submissions/"+sid]]){
       const response=await page.goto(url+path);
