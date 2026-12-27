@@ -1,7 +1,5 @@
 body:has(.notebook-auth) {
-  background:
-    radial-gradient(ellipse at 28% 19%, #fff6e4 0%, transparent 57%),
-    radial-gradient(ellipse at 100% 100%, #e1e9dc, transparent 53%), #f2ebdf;
+  background:radial-gradient(ellipse at 32% 25%, #f9f7ef, #efeee7 64%,#e0e5df);
 }
 .wrap:has(.notebook-auth) { padding:0; max-width:none; }
 .notebook-auth {
@@ -10,7 +8,7 @@ body:has(.notebook-auth) {
 }
 .login-banner { width:min(90vw,600px); text-align:center; z-index:1; }
 .login-banner:empty { display:none; }
-.atelier { width:min(100%,1150px,max(715px,calc((100svh - 102px)*1.47))); position:relative; }
+.atelier { width:min(100%,1150px,max(715px,calc((100svh - 126px)*1.47))); position:relative; }
 .desk { position:relative; height:auto; aspect-ratio:1030/700; }
 .desk canvas { display:block; position:absolute; inset:0; width:100%; height:100%; }
 .atelier[data-state=closed] canvas { cursor:pointer; }
@@ -57,7 +55,7 @@ body:has(.notebook-auth) {
 .book-colors [data-color=rose]::before { background:#e5a59b; }
 .book-colors [aria-pressed=true]::before { outline:2px solid #415f4e; outline-offset:3px; }
 @media(max-width:714px) {
-  .desk { aspect-ratio:auto; height:clamp(427px,min(139vw,100svh - 132px),722px); }
+  .desk { aspect-ratio:auto; height:clamp(427px,min(139vw,100svh - 175px),722px); }
   .book-tools { flex-wrap:wrap; gap:0 8px; max-width:415px; margin:auto; min-height:100px; align-content:center; }
   .book-colors { width:100%; justify-content:center; margin-bottom:6px; }
   .book-toggle.btn.primary { font-size:15px; gap:7px; padding-inline:14px; }
@@ -93,7 +91,7 @@ body:has(.notebook-auth) {
 }
 
 .role-choices { display:grid; gap:12px; margin-block:8px; }
-.role-choices .btn { min-height:50px; font-size:clamp(16px,5.6cqw,19px); }
+.role-choices .btn { min-height:50px; font-size:clamp(14px,5.45cqw,18px); }
 .role-choices .btn:not(.primary) { background:#f7faf1; color:#2f5444; border-color:#87a68e; }
 .role-choices .btn:not(.primary):hover { background:#e9f1e5; }
 .book-form .demo-tip { display:block; font-size:clamp(13px,4.8cqw,16px); }
@@ -101,3 +99,59 @@ body:has(.notebook-auth) {
   .role-choices { margin-block:3px; gap:8px; }
   .role-choices .btn { min-height:44px; padding:8px; }
 }
+
+.atelier .account-back { display:block; width:fit-content; margin:4px auto 0; padding:9px 16px; color:#465b52; text-underline-offset:4px; font-size:15px; }
+.atelier .entry-tip.demo-tip { font: 14px/1.35 system-ui,sans-serif; }
+.atelier .entry-title p { font:500 14px/1.2 system-ui,sans-serif; }
+@media(min-width:715px) { .atelier .entry-title p { display:none; } }
+@container (max-width:235px) {
+  .atelier .entry-title p { display:none; }
+  .atelier .role-choices .btn { font-size:14px; padding-inline:4px; min-height:44px; }
+  .atelier .entry-title h1 { font-size:22px; }
+}
+body:has(.choose-account) {
+  background:radial-gradient(ellipse at 20% 5%,#edf3ed,transparent 58%),#f8f8f5;
+  color:#203931;
+}
+.wrap:has(.choose-account) { padding:0; }
+.choose-account { min-height:100svh; width:min(520px,100%); padding:36px 20px; margin:auto; display:grid;
+  align-content:center; gap:24px; font: 400 1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.account-head { text-align:center; }
+.account-head p:first-child { font:600 19px/1.3 var(--serif); color:#32574a; letter-spacing:-.03em; }
+.account-head h1 { font:600 clamp(29px,6.6vw,41px)/1.16 system-ui,sans-serif; margin:26px 0 10px; letter-spacing:-.043em; }
+.account-head p:last-child { color:#53635d; font-size:15px; text-wrap:balance; }
+.account-list { display:grid; gap:10px; }
+.account-row {
+  border:1px solid #d6dfd9; background:#fff; border-radius:17px; width:100%; padding:19px;
+  color:#223b33; display:grid; align-items:center; gap:16px; text-align:left; grid-template-columns:auto minmax(0,1fr) auto;
+  box-shadow:0 2px 6px #20372b05; cursor:pointer; transition:box-shadow 180ms ease,border-color 180ms;
+}
+.account-row:focus-visible, .book-option:focus-visible { outline:3px solid #517965; outline-offset:3px; }
+.account-row:hover { border-color:#84a591; box-shadow:0 5px 16px #2b54300d; }
+.account-row strong { font-weight:650; font-size:18px; letter-spacing:-.02em; }
+.account-row .initial { display:grid; place-items:center; width:46px; height:46px; border-radius:50%;
+  font-size:20px; font-weight:550; color:#325847; background:#d8e9de; }
+.account-row[data-profile=student] .initial { color:#854c33; background:#f7e5d7; }
+.account-row[data-profile=secondStudent] .initial { color:#46527b; background:#e2e7f6; }
+.role-name { margin-left:9px; font-size:14px; color:#586862; }
+.account-action { display:block; font-size:14px; color:#445a51; margin-top:3px; }
+.account-row[aria-busy=true] .account-action { font-size:0; }
+.account-row[aria-busy=true] .account-action::after { content:"Входим…"; font-size:14px; }
+.how-switch { margin:auto; max-width:48ch; font-size:14px; color:#52645d; text-align:center; text-wrap:pretty; }
+.book-option { color:#305b4b; padding:12px 16px; display:flex; text-decoration:none; align-items:center; justify-self:center;
+  gap:15px; font-size:15px; font-weight:600; }
+.book-option:hover { text-decoration:underline; text-underline-offset:4px; }
+.small-cover { width:32px; height:43px; border-radius:2px 4px 4px 2px;
+  background:#98b8a5 url("./sage.webp") center/cover; transform:rotate(-9deg);
+  box-shadow:0 1px #fff,0 2px #849582,2px 5px 7px #384b4029; }
+@media(max-width:480px) {
+  .choose-account { padding:26px 16px; gap:19px; }
+  .account-row { padding:15px 12px; gap:11px; }
+  .account-row .initial { width:36px; height:36px; font-size:17px; }
+  .role-name { font-size:13px; margin-left:6px; }
+  .account-row strong { font-size:16px; }
+  .account-head h1 { margin-top:20px; }
+  .how-switch { font-size:13px; }
+}
+@media(max-width:355px) { .role-name{display:block; margin:0;} }
+@media(prefers-reduced-motion:reduce) { .account-row { transition:none; } }

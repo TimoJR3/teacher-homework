@@ -55,6 +55,11 @@ export async function check({url,api,anon,accounts,setup}) {
     await page.goto(url+"/");
     await expect(page).toHaveURL(url+"/login");
     await layout(page);
+    await expect(page.locator(".account-row")).toHaveCount(3);
+    await expect(page.locator("canvas")).toHaveCount(0);
+    if(who==="teacher" || who==="student")await shot(page,width===1366?"20-roles":"21-roles-phone",false);
+    await page.getByRole("link",{name:"Вход через тетрадь"}).click();
+    await expect(page).toHaveURL(url+"/login?book=1");
     await checkBook(page,width);
     await layout(page);
     await expect(page.locator("#demo-teacher")).toBeFocused();
@@ -77,7 +82,7 @@ export async function check({url,api,anon,accounts,setup}) {
       console.log("PASS invalid login, form remains open");
     }
     if(who==="teacher" || who==="student"){
-      await button(page,who==="teacher"?"Я преподаватель":"Я ученик").click();
+      await button(page,who==="teacher"?"София · преподаватель":"Анна · ученица").click();
     }else{
       await page.locator("#login-email").fill(accounts[who].email);
       await page.locator("#login-password").fill(accounts[who].password);
@@ -120,11 +125,11 @@ export async function check({url,api,anon,accounts,setup}) {
     await expect(t.locator('input[name=student_ids]')).toHaveCount(2);
     await expect(t.locator('main a[href^="/teacher/assignments/"]')).toHaveCount(8);
     await expect(t.locator('main a[href^="/teacher/submissions/"]')).toHaveCount(5);
-    await expect(t.locator('main')).toContainText('Вечер в кино');
-    await expect(t.locator('main')).toContainText('Михаил');
-    await expect(t.locator('main')).not.toContainText('Олег');
-    await expect(s.locator('main')).not.toContainText('Вечер в кино');
-    await expect(s.locator('main')).toContainText('Открытка с моря');
+    await expect(t.locator('main:visible')).toContainText('Вечер в кино');
+    await expect(t.locator('main:visible')).toContainText('Михаил');
+    await expect(t.locator('main:visible')).not.toContainText('Олег');
+    await expect(s.locator('main:visible')).not.toContainText('Вечер в кино');
+    await expect(s.locator('main:visible')).toContainText('Открытка с моря');
     await expect(s.locator('.desk-demo')).toBeVisible();
     await expect(t.locator('.desk-demo')).toBeVisible();
     await shot(s,"17-anna-phone",false);
@@ -134,12 +139,28 @@ export async function check({url,api,anon,accounts,setup}) {
     await shot(t,"09-teacher");
     await s.goto(url+"/student/mistakes");
     await expect(s.locator(".mistake-group")).toHaveCount(3);
-    await expect(s.locator("main")).toContainText("Present Simple");
-    await expect(s.locator("main")).toContainText("saw");
+    await expect(s.locator("main:visible")).toContainText("Present Simple");
+    await expect(s.locator("main:visible")).toContainText("saw");
     const example=t.locator('main a[href^="/teacher/submissions/"]').filter({hasText:"Вкусы моей семьи"});
     const sampleSid=(await example.getAttribute("href")).split("/").pop();
     const returned=s.locator('main a[href^="/student/assignments/"]').filter({hasText:"Вкусы моей семьи"});
     const sampleAid=(await returned.getAttribute("href")).split("/").pop();
+    const secondPage=await browser.newPage({viewport:{width:375,height:815}, locale:"ru-RU"});
+    await secondPage.goto(url+"/");
+    await secondPage.locator('[data-profile=secondStudent]').click();
+    await expect(secondPage).toHaveURL(url+"/student");
+    await layout(secondPage);
+    await expect(secondPage.locator("main:visible")).toContainText("Меню для пикника");
+    await expect(secondPage.locator("main:visible")).toContainText("Вечер в кино");
+    await expect(secondPage.locator("main:visible")).not.toContainText("Вкусы моей семьи");
+    await shot(secondPage,"22-mikhail-phone",false);
+    await secondPage.goto(url+"/student/assignments/"+sampleAid);
+    await expect(secondPage.locator('main[data-page="unavailable"]')).toBeVisible();
+    await secondPage.goto(url+"/student");
+    await secondPage.getByRole("button",{name:"Выйти"}).click();
+    await expect(secondPage.locator(".account-row")).toHaveCount(3);
+    await secondPage.close();
+    console.log("PASS direct role switch, fifth isolated context, second pupil denied access");
     const second=await apiSession("secondStudent");
     const secondRows=await second.from("assignments").select("title");
     assert.ifError(secondRows.error);
@@ -285,14 +306,14 @@ export async function check({url,api,anon,accounts,setup}) {
     console.log("PASS three private routes reached explicit denial after streaming");
     const fallback = await browser.newPage({viewport:{width:370,height:730}});
     await fallback.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
-    await fallback.goto(url+"/login");
+    await fallback.goto(url+"/login?book=1");
     await expect(fallback.locator(".atelier")).toHaveAttribute("data-state","static");
     await expect(fallback.locator("#demo-teacher")).toBeVisible();
     await layout(fallback);
     await fallback.close();
     console.log("PASS static form if 2D canvas unavailable");
     expect(errors).toEqual([]);
-    console.log("PASS Chromium: four contexts, named recipient, second occurrence, correction, topic, approval, reload, RLS, layout");
+    console.log("PASS Chromium: five contexts, named recipient, second occurrence, correction, topic, approval, reload, RLS, layout");
   } catch (error) {
     for (const context of browser.contexts()) for (const page of context.pages()) {
       const notice = await page.locator(".banner, .upload-error").allTextContents().catch(()=>[]);

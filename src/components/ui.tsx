@@ -35,7 +35,7 @@ export function Header({ profile }: { profile: Profile }) {
     <header className="topbar desk-header">
       <div className="desk-brand">
         <Link href={home} className="brand">Тетрадь с пометками</Link>
-        <span className="desk-demo">Демо · вымышленные данные</span>
+        <span className="desk-demo"><span className="short-name">{name} · </span>Демо · вымышленные данные</span>
       </div>
       <NavLinks links={NAV[profile.role]} />
       <div className="user">

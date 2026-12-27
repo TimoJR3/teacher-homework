@@ -264,3 +264,6 @@ body:has(.desk-header) {
   .wrap .desk-feed .list > a { grid-template-columns: minmax(0, 1fr); }
   .teacher-home .teacher-intro a { width: 100%; }
 }
+
+.short-name { display:none; }
+@media (max-width:680px) { .short-name{display:inline; font-weight:600;} .desk-demo{font-size:.76rem;} }

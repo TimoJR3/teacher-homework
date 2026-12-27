@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { enterDemo, signIn } from "@/app/actions";
 import { hasDemoLogin } from "@/lib/supabase/demo-login";
 import { ErrorBanner } from "@/components/ui";
@@ -5,8 +6,40 @@ import { SubmitButton } from "@/components/submit-button";
 import { Entrance } from "@/components/atelier/entrance";
 
 export default async function LoginPage(props: PageProps<"/login">) {
-  const { error, confirmed, manual } = await props.searchParams;
+  const { error, confirmed, manual, book } = await props.searchParams;
   const quick = hasDemoLogin() && manual !== "1";
+  const profiles = [
+    {role:"teacher",name:"София",label:"Преподаватель",action:"Назначить задание и проверить ответы"},
+    {role:"student",name:"Анна",label:"Ученица",action:"Исправить ошибку и повторить тему"},
+    {role:"secondStudent",name:"Михаил",label:"Ученик",action:"Открыть задание и сдать работу"},
+  ];
+  if (quick && book !== "1" && !error && !confirmed) return (
+    <main className="choose-account">
+      <div className="account-head">
+        <p>Тетрадь с пометками</p>
+        <h1>Выберите кабинет</h1>
+        <p>Демо с вымышленными профилями и заданиями</p>
+      </div>
+      <div className="account-list">
+        {profiles.map(({role,name,label,action}) => (
+          <form action={enterDemo} key={role}>
+            <SubmitButton className="account-row" data-profile={role} name="role" value={role}>
+              <span className="initial" aria-hidden="true">{name[0]}</span>
+              <span><strong>{name}</strong><span className="role-name">{label}</span>
+                <span className="account-action">{action}</span>
+              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </SubmitButton>
+          </form>
+        ))}
+      </div>
+      <p className="how-switch">Для смены кабинета нажмите «Выйти». Чтобы открыть два кабинета одновременно, используйте разные профили браузера.</p>
+      <Link href="/login?book=1" className="book-option">
+        <span aria-hidden="true" className="small-cover" />
+        <span>Вход через тетрадь</span>
+      </Link>
+    </main>
+  );
   return (
     <main className="notebook-auth">
       <div className="login-banner">
@@ -23,15 +56,16 @@ export default async function LoginPage(props: PageProps<"/login">) {
             <>
               <div className="role-choices">
                 <SubmitButton className="btn primary" name="role" value="teacher" id="demo-teacher">
-                  Я преподаватель
+                  София · преподаватель
                 </SubmitButton>
                 <SubmitButton className="btn" name="role" value="student">
-                  Я ученик
+                  Анна · ученица
+                </SubmitButton>
+                <SubmitButton className="btn" name="role" value="secondStudent">
+                  Михаил · ученик
                 </SubmitButton>
               </div>
-              <p className="entry-tip demo-tip">
-                Это демо. Для двух кабинетов одновременно откройте ссылку в разных профилях браузера.
-              </p>
+              <p className="entry-tip demo-tip">Демо · вымышленные профили</p>
             </>
           ) : (
             <>

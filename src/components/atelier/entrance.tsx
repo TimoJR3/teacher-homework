@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { createScene } from "./scene";
 import "./entrance.css";
@@ -129,6 +130,7 @@ export function Entrance({ children, direct }: { children: ReactNode; direct: bo
         <button type="button" className="book-link skip" onClick={() => controls.current?.skip()}>Сразу ко входу</button>
         <button type="button" className="book-link close" onClick={() => controls.current?.play(false)}>Закрыть тетрадь</button>
       </div>
+      <Link href="/login" className="account-back">К списку кабинетов</Link>
     </div>
   );
 }

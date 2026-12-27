@@ -36,47 +36,22 @@ export function createScene(stage) {
   }
   const shadow=shadowFor(C, () => stage.width/w*scale);
   function sheet(W,H){let c=document.createElement('canvas');c.width=W*2;c.height=H*2;return c}
-  function botanical(){
-   let paper=sheet(440,586), c=paper.getContext('2d');c.scale(2,2);
-   let seed=139,rand=()=>((seed=seed*16807%2147483647)/2147483647);
-   c.fillStyle='#fffbef';c.fillRect(0,0,440,586);
-   for(let i=0;i<12000;i++){c.fillStyle='rgba(134,94,55,'+rand()*.07+')';c.fillRect(rand()*440,rand()*586,rand()*2,.8)}
-   const cx=210;
-   function stem(x,y,u,v,p,q,width,ink){
-    c.strokeStyle=ink;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(u,v,p,q);c.stroke()
-   }
-   function leaf(x,y,angle,l,size){
-    c.save();c.translate(x,y);c.rotate(angle);
-    c.fillStyle=rand()<.5?'#829468':'#9aa67c';c.beginPath();c.moveTo(0,0);c.bezierCurveTo(l*.43,-size,l*.8,-size*.7,l,0);c.quadraticCurveTo(l*.51,size,0,0);c.fill();
-    stem(0,0,l*.6,-size*.18,l*.9,0,.7,'#f1e9cd');c.restore()
-   }
-   function flower(x,y,k){
-    c.save();c.translate(x,y);c.scale(k,k);
-    for(let i=0;i<18;i++){
-     c.rotate(Math.PI/9);let l=31+rand()*11;
-     c.fillStyle=grad(c,9,0,38,0,[[0,'#e1bd80'],[.46,'#fff5d8'],[1,'#fffae9']]);
-     c.beginPath();c.moveTo(6,0);c.bezierCurveTo(l*.75,-7,l,-8,l,0);c.bezierCurveTo(l,7,l*.59,5.5,6,0);c.fill();c.strokeStyle='#c1a671';c.lineWidth=.75;c.stroke();
-     stem(9,0,l*.62,-1.7,l-3,-.6,.6,'#dbbb82')
-    }
-    c.beginPath();c.arc(0,0,12,0,Math.PI*2);c.fillStyle='#dca341';c.fill();
-    for(let i=0;i<95;i++){let a=rand()*6.28,r=rand()**.5*11;c.fillStyle=rand()<.45?'#ffe098':'#a7782c';c.beginPath();c.arc(r*Math.cos(a),r*Math.sin(a),.9,0,6.29);c.fill()}
-    c.restore()
-   }
-   c.lineCap='round';
-   c.save();c.translate(-2,-6);
-   stem(217,278,190,205,225,95,2.4,'#768559');stem(204,231,247,177,279,166,2,'#859565');
-   stem(204,205,192,178,151,154,2,'#718351');stem(214,265,176,220,145,220,1.3,'#879969');
-   for(let [x,y,a,l,s] of [[214,264,-.69,72,17],[205,229,-2.8,53,13],[205,208,-.97,48,13],[203,186,-1.98,44,12],[220,212,.19,57,14],[248,184,-1.51,38,10],[179,241,-2.16,39,12],[178,175,-3.01,49,10],[210,160,-1.04,36,9],[207,254,-.28,33,8]]) leaf(x,y,a,l,s);
-   flower(224,103,1.07);flower(149,156,.76);flower(279,161,.88);
-   c.restore();
-   c.fillStyle='#344d40';c.textAlign='center';c.font='53px Georgia, serif';c.fillText('Тетрадь',cx,349);
-   c.font='italic 32px Georgia, serif';c.fillText('с пометками',cx,395);
-   stem(112,417,200,408,307,416,1.35,'#b88e56');
-   c.font='15px Georgia, serif';c.fillStyle='#796747';c.fillText('Английский язык',cx,489);
-   c.fillStyle='#b29562';c.fillRect(cx-10,513,20,1);
-   return paper
+  // Inside title page is typeset at double resolution. Paper, ink and a single foil die.
+  function titlePage(){
+    const paper=sheet(440,586), c=paper.getContext('2d');c.scale(2,2);
+    c.fillStyle='#fffcf4';c.fillRect(0,0,440,586);
+    const x=215;
+    c.textAlign="center";
+    c.strokeStyle='#c6a066';c.lineWidth=1;
+    c.beginPath();c.moveTo(106,185);c.lineTo(200,185);c.moveTo(230,185);c.lineTo(324,185);c.stroke();
+    c.fillStyle='#b68742';c.beginPath();c.moveTo(x,176);c.lineTo(x+6,185);c.lineTo(x,194);c.lineTo(x-6,185);c.fill();
+    c.fillStyle='#263f37';c.font='56px Georgia, serif';c.fillText('Тетрадь',x,269);
+    c.font='italic 33px Georgia, serif';c.fillText('с пометками',x,316);
+    c.fillStyle='#c6a066';c.fillRect(106,356,218,1);
+    c.font='17px Georgia, serif';c.fillStyle='#6c6555';c.fillText('Английский язык',x,487);
+    return paper;
   }
-  const ink=botanical();
+  const ink=titlePage();
   function rules(){
    let paper=sheet(440,586), c=paper.getContext('2d');c.scale(2,2);c.fillStyle='#fffcf2';c.fillRect(0,0,440,586);
    for(let y=42;y<570;y+=26){c.fillStyle='#89b4c23b';c.fillRect(0,y,440,1)}
@@ -110,13 +85,6 @@ export function createScene(stage) {
    shadow(12,9,10);box(C,-14,-241,28,401,11,'#cc9857');shadow();
    if(textures.pen?.naturalWidth){C.beginPath();C.moveTo(-14,-239);C.quadraticCurveTo(0,-244,14,-239);C.lineTo(14,150);C.lineTo(6,165);C.lineTo(11,196);C.lineTo(0,231);C.lineTo(-11,196);C.lineTo(-6,165);C.lineTo(-14,150);C.closePath();C.clip();C.drawImage(textures.pen,-23.6,-244,47.2,484)}
    C.restore();
-   function clip(x,y,r){
-    C.save();C.translate(x,y);C.rotate(r);C.beginPath();C.moveTo(11,14);C.lineTo(11,-38);C.bezierCurveTo(11,-55,-12,-55,-12,-38);C.lineTo(-12,39);C.bezierCurveTo(-12,52,8,52,8,39);C.lineTo(8,-25);C.bezierCurveTo(8,-36,-7,-36,-7,-25);C.lineTo(-7,16);
-    C.lineCap='round';shadow(5,3,4);C.lineWidth=3.6;C.strokeStyle='#a26b29';C.stroke();shadow();C.translate(-.5,-.65);C.lineWidth=1.6;C.strokeStyle='#f9dda2';C.stroke();C.restore()
-   }
-   clip(-363,83,-.35);clip(-314,143,.55);
-   C.save();C.translate(-373,-191);C.rotate(-.27);shadow(9,4,8);box(C,-79,-78,158,156,3,'#dabb9b');shadow();box(C,-80,-81,158,156,3,'#f1cbb3');C.restore();
-
   }
 
   function paintBack() {
@@ -128,11 +96,11 @@ export function createScene(stage) {
     C.scale(1.5,1.5);
     C.translate(40,332);
     const shadow=shadowFor(C, () => 1.5);
-   shadow(23,11,17);box(C,0,-299,452,606,15,rgb[1]);shadow();
+   shadow(31,11,19,'#28382f42');box(C,0,-299,452,606,15,rgb[1]);shadow();
    box(C,0,-300,452,603,14,rgb[0]);
    box(C,-6,-299,18,598,6,grad(C,-6,0,10,0,[[0,rgb[1]],[.36,rgb[0]],[1,rgb[1]]]));
    for(let j=7;j>=0;j--)box(C,6+j*.11,-293+j*.97,440,586,11,j%2?'#e1d4b8':'#fbf2da');
-   ['#eab694','#d48781','#b7afd3'].forEach((col,j)=>box(C,433,-238+j*65,37,48,6,col));
+   ['#d8b27d','#c98e81','#98a8c9'].forEach((col,j)=>box(C,433,-238+j*65,37,48,6,col));
    box(C,6,-294,440,586,11,grad(C,0,0,455,0,[[0,'#c7bca6'],[.12,'#fcf9ee'],[.7,'#fffdf5'],[1,'#f4eddd']]));
    C.fillStyle='#c587654d';C.fillRect(45,-294,1,585);
 
@@ -145,6 +113,8 @@ export function createScene(stage) {
    if(compact){cx=0;cz+=1.75*(1-Math.min(1,frame/46))**2}
    const ratio=stage.width/w;
    C.setTransform(1,0,0,1,0,0);C.clearRect(0,0,stage.width,stage.height);
+   C.imageSmoothingEnabled=true;
+   C.imageSmoothingQuality=moving?'low':'high';
    C.setTransform(ratio*scale,0,0,ratio*scale,stage.width/2,stage.height/2);
    C.rotate(rot);C.translate(-cx*100,0);
    function xy(x,z){return (x-cx)*(2000/(cz-z))+cx*100}
@@ -197,7 +167,11 @@ export function createScene(stage) {
       return
      }
      C.save();coverPath(points);C.fillStyle=under;C.fill();C.clip();
-     if(pic&&pic.width){
+     if(pic&&pic.width && Math.abs(points[0][1]-points[section][1])<.9){
+      // A face-on board needs a single source sample, not 48 independently stretched strips.
+      const [x,l]=points[0],[y,m]=points[section];
+      C.drawImage(pic,x,-(l+m)/2,y-x,l+m);
+     } else if(pic&&pic.width){
       for(let j=0;j<section;j++){
        let [x,l]=points[j],[y,m]=points[j+1],sz=pic.width/section;
        if(Math.abs(y-x)<.05)continue;
@@ -223,12 +197,10 @@ export function createScene(stage) {
    C.drawImage(desk, -503, -325, 1006, 650);
    C.restore();
    }
-   C.restore();
    // Back, signatures and three tabs.
    const k=len(.39)/100, left=xy(-2.26,.39);
    C.save();C.translate(left,0);C.scale(k,k);
    C.drawImage(back, -40, -332, 552, 706);
-   C.restore();
    C.restore();
    const p=[];for(let j=6;j<v.length;j+=2)p.push([xy(v[j],v[j+1]),2.925*len(v[j+1])]);
    const pts=[];
@@ -248,6 +220,8 @@ export function createScene(stage) {
     }
     if(!flip&&far-near>1){
      const b=Math.min((far-near)*.095,42*k);C.save();coverPath(pts);C.clip();
+     const sidelight=grad(C,near,-ht,far,ht,[[0,'#fff5dc30'],[.32,'#fff6dc12'],[.65,'#92815f04'],[1,'#0e201f38']]);
+     C.fillStyle=sidelight;C.fillRect(near,-ht*1.5,far-near,ht*3);
      C.fillStyle=grad(C,near,0,near+b,0,[[0,'#23312655'],[.13,'#fff6df4a'],[.49,'#fff6df13'],[.7,'#23251728'],[.78,'#fff7dd45'],[1,'#ffffff00']]);C.fillRect(near,-ht,b,2*ht);C.restore()
     }
     if(!flip&&!textures[tone]?.width){
@@ -279,8 +253,8 @@ export function createScene(stage) {
   // The HTML form and all CSS dimensions stay at native resolution.
   let moving = false;
   function setResolution() {
-    const maxWidth = moving ? 900 : 1550;
-    const density = Math.min(window.devicePixelRatio || 1, 2, maxWidth / w);
+    const maxWidth = moving ? 1440 : 2720;
+    const density = Math.min(Math.max(window.devicePixelRatio || 1, moving ? 1 : 1.5), 2.5, maxWidth / w);
     const width = Math.round(w * density), height = Math.round(h * density);
     if (stage.width !== width) stage.width = width;
     if (stage.height !== height) stage.height = height;

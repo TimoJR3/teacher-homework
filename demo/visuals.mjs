@@ -94,14 +94,14 @@ export async function checkBook(page,width) {
   assert.equal(samples.at(-1)[1],69);
   assert.equal(samples[0][5],samples.at(-1)[5]);
   if(desktop) {
-    assert.ok(samples.at(-1)[5]>=1200);
-    assert.ok(samples.filter(s=>s[1]>=10 && s[1]<=55).every(s=>s[5]<=900));
+    assert.ok(samples.at(-1)[5]>=1800);
+    assert.ok(samples.filter(s=>s[1]>=10 && s[1]<=55).every(s=>s[5]>=1200 && s[5]<=1440));
   }
   assert.ok(samples.slice(1).every(([,f,x,y,opacity],i)=>
     f>=samples[i][1] && Math.abs(x-samples[0][2])<.5 && Math.abs(y-samples[0][3])<.5 &&
     (f===69 || opacity===0) && opacity>=samples[i][4]));
   const duration=Math.round(samples.find(s=>s[1]===69)[0]-samples[0][0]);
-  const report={width,duration,samples:samples.length,maxGapMs:Math.round(Math.max(...gaps)),
+  const report={width,duration,still:samples.at(-1)[5],turn:samples[Math.floor(samples.length/2)][5],samples:samples.length,maxGapMs:Math.round(Math.max(...gaps)),
     over50ms:gaps.filter(n=>Math.round(n)>50).length,formShiftPx:Math.max(...samples.map(s=>Math.abs(s[3]-samples[0][3])))};
   console.log("PASS Blender playback",JSON.stringify(report));
   writeFileSync(evidence+"/motion-"+width+".json",JSON.stringify({report,samples},null,2));
