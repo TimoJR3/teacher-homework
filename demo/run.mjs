@@ -66,7 +66,7 @@ enabled = false
   const localDb=new URL(keys.DB_URL);
   if(localDb.hostname!=="127.0.0.1" || localDb.port!=="57422") throw Error("Unexpected local endpoint");
   const connection={host:localDb.hostname,port:57422,database:"postgres",username:"postgres",password:decodeURIComponent(localDb.password)};
-  for(const [role,name] of Object.entries({teacher:"София",student:"Анна",otherTeacher:"Лев",otherStudent:"Олег"})){
+  for(const [role,name] of Object.entries({teacher:"София",student:"Анна",secondStudent:"Михаил",otherTeacher:"Лев",otherStudent:"Олег"})){
     accounts[role]={email:role.toLowerCase()+"@example.test",name,password:randomBytes(24).toString("base64url")};
   }
   const {teacher,student}=accounts;
@@ -81,6 +81,7 @@ enabled = false
   console.log("PASS no uninvited test accounts");
   env.NOTEBOOK_TEACHER_PASSWORD=teacher.password;
   env.NOTEBOOK_STUDENT_PASSWORD=student.password;
+  env.NOTEBOOK_SECOND_STUDENT_PASSWORD=accounts.secondStudent.password;
   console.log("Local accounts and policies installed");
   cmd("npm",["run","build"]);
   server=spawn(process.execPath,[resolve("node_modules/next/dist/bin/next"),"start","-H","127.0.0.1","-p","3337"],{env,stdio:"inherit"});

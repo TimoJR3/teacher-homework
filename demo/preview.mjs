@@ -34,10 +34,11 @@ async function run() {
   const secret=e.SUPABASE_SECRET_KEY||e.SUPABASE_SERVICE_ROLE_KEY;
   const anon=e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   check(secret && anon?.startsWith("sb_publishable_"),"missing Auth settings");
-  check(e.NOTEBOOK_TEACHER_PASSWORD?.length>=32 && e.NOTEBOOK_STUDENT_PASSWORD?.length>=32,"missing demo secrets");
+  check(e.NOTEBOOK_TEACHER_PASSWORD?.length>=32 && e.NOTEBOOK_STUDENT_PASSWORD?.length>=32 && e.NOTEBOOK_SECOND_STUDENT_PASSWORD?.length>=32,"missing demo secrets");
   const accounts={
     teacher:{email:"teacher@example.test",password:e.NOTEBOOK_TEACHER_PASSWORD,name:"София"},
-    student:{email:"student@example.test",password:e.NOTEBOOK_STUDENT_PASSWORD,name:"Анна"}
+    student:{email:"student@example.test",password:e.NOTEBOOK_STUDENT_PASSWORD,name:"Анна"},
+    secondStudent:{email:"secondstudent@example.test",password:e.NOTEBOOK_SECOND_STUDENT_PASSWORD,name:"Михаил"}
   };
   await provision({connection:options(ref),api,binding,secret,anon,accounts});
 }

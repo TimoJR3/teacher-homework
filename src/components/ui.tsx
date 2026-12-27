@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "@/app/desks.css";
 import { signOut } from "@/app/actions";
 import { countTopics, segment } from "@/lib/text";
 import { STATUS_LABEL, type Mark, type Profile, type Status, type Topic } from "@/lib/types";
@@ -31,10 +32,11 @@ export function Header({ profile }: { profile: Profile }) {
   const home = profile.role === "teacher" ? "/teacher" : "/student";
   const name = displayName(profile);
   return (
-    <header className="topbar">
-      <Link href={home} className="brand">
-        Тетрадь с пометками
-      </Link>
+    <header className="topbar desk-header">
+      <div className="desk-brand">
+        <Link href={home} className="brand">Тетрадь с пометками</Link>
+        <span className="desk-demo">Демо · вымышленные данные</span>
+      </div>
       <NavLinks links={NAV[profile.role]} />
       <div className="user">
         <span className="avatar" aria-hidden="true">

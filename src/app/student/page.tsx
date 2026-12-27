@@ -51,9 +51,11 @@ export default async function StudentHome(props: PageProps<"/student">) {
     const s = subByAssignment.get(a.id);
     return (
       <Link key={a.id} href={`/student/assignments/${a.id}`}>
-        <span>{a.title}</span>
+        <span className="task-info">
+          <strong>{a.title}</strong>
+          <small>{a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"}</small>
+        </span>
         <StatusPill status={s?.status ?? null} />
-        <small>{a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"}</small>
       </Link>
     );
   };
@@ -63,12 +65,11 @@ export default async function StudentHome(props: PageProps<"/student">) {
       <Header profile={profile} />
       <ErrorBanner error={error} />
 
-      <section className="hello">
+      <section className="hello student-intro">
         <div>
           <h1>{greeting()}!</h1>
           <p className="muted">{todayLabel()}</p>
         </div>
-        {daysRes.error ? null : <Streak days={(daysRes.data ?? []).map((d) => d.day as string)} today={today} />}
         <dl className="tally">
           {tally.map((t) => (
             <div key={t.label}>
@@ -79,8 +80,8 @@ export default async function StudentHome(props: PageProps<"/student">) {
         </dl>
       </section>
 
-      <div className="dash">
-        <main className="stack">
+      <div className="dash student-home">
+        <main className="stack desk-feed">
           {list.length === 0 ? (
             <section className="stack">
               <h2>Заданий пока нет</h2>
@@ -141,7 +142,7 @@ export default async function StudentHome(props: PageProps<"/student">) {
                 })}
               </ul>
             ) : (
-              <p className="muted small">Сроков нет, можно выдохнуть.</p>
+              <p className="muted small">Заданий со сроком пока нет.</p>
             )}
           </section>
 
@@ -171,6 +172,7 @@ export default async function StudentHome(props: PageProps<"/student">) {
               <p className="muted small">Здесь появятся ошибки из проверенных работ.</p>
             )}
           </section>
+          {daysRes.error ? null : <Streak days={(daysRes.data ?? []).map((d) => d.day as string)} today={today} />}
         </aside>
       </div>
 

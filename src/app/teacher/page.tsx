@@ -35,11 +35,11 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
 
   const row = (s: Submission) => (
     <Link key={s.id} href={`/teacher/submissions/${s.id}`}>
-      <span>
-        {displayName(studentById.get(s.student_id))} · {assignmentById.get(s.assignment_id)?.title}
+      <span className="task-info">
+        <strong>{assignmentById.get(s.assignment_id)?.title}</strong>
+        <small>{displayName(studentById.get(s.student_id))} · обновлено {formatDate(s.updated_at)}</small>
       </span>
       <StatusPill status={s.status} />
-      <small>обновлено {formatDate(s.updated_at)}</small>
     </Link>
   );
 
@@ -48,48 +48,60 @@ export default async function TeacherHome(props: PageProps<"/teacher">) {
       <Header profile={profile} />
       <ErrorBanner error={error} />
       <div className="cols teacher-home">
-        <main className="stack">
-          <div className="teacher-intro">
-            <h1>На проверке · {waiting.length}</h1>
-            <a className="btn primary" href="#new-assignment">Новое задание</a>
-          </div>
-          {waiting.length ? (
-            <div className="list">{waiting.map(row)}</div>
-          ) : (
-            <p className="muted quiet">Новых работ нет.</p>
-          )}
-
-          <h2>Проверенные</h2>
-          {rest.length ? <div className="list">{rest.map(row)}</div> : <p className="muted">Здесь появятся принятые работы и работы на исправлении.</p>}
-
-          <h2>Задания</h2>
-          {assignments?.length ? (
-            <div className="list">
-              {(assignments as Assignment[]).map((a) => (
-                <Link key={a.id} href={`/teacher/assignments/${a.id}`}>
-                  <span>{a.title}</span>
-                  <span className="muted small">
-                    сдали {subs.filter((s) => s.assignment_id === a.id).length} из{" "}
-                    {assignedCount(recipients, a.id, students?.length ?? 0)}
-                  </span>
-                  <small>
-                    {a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"} · {forWhom(a.id)}
-                  </small>
-                </Link>
-              ))}
+        <main className="stack desk-feed">
+          <section className="stack">
+            <div className="teacher-intro">
+              <h1>На проверке <span className="desk-count">{waiting.length}</span></h1>
+              <a className="btn primary" href="#new-assignment">Новое задание</a>
             </div>
-          ) : (
-            <p className="muted">Укажите тему и выберите ученика в форме «Новое задание».</p>
-          )}
+            {waiting.length ? (
+              <div className="list">{waiting.map(row)}</div>
+            ) : (
+              <p className="muted quiet">Новых работ нет.</p>
+            )}
+          </section>
+
+          <section className="stack">
+            <h2>Проверенные <span className="desk-count">{rest.length}</span></h2>
+            {rest.length ? (
+              <div className="list">{rest.map(row)}</div>
+            ) : (
+              <p className="muted">Здесь появятся принятые работы и работы на исправлении.</p>
+            )}
+          </section>
+
+          <section className="stack">
+            <h2>Задания <span className="desk-count">{assignments?.length ?? 0}</span></h2>
+            {assignments?.length ? (
+              <div className="list">
+                {(assignments as Assignment[]).map((a) => (
+                  <Link key={a.id} href={`/teacher/assignments/${a.id}`}>
+                    <span className="task-info">
+                      <strong>{a.title}</strong>
+                      <small>
+                        {a.due_at ? `Сдать до ${formatDate(a.due_at)}` : "Без срока"} · {forWhom(a.id)}
+                      </small>
+                    </span>
+                    <span className="desk-progress">
+                      Сдали {subs.filter((s) => s.assignment_id === a.id).length} из{" "}
+                      {assignedCount(recipients, a.id, students?.length ?? 0)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">Укажите тему и выберите ученика в форме «Новое задание».</p>
+            )}
+          </section>
         </main>
 
-        <aside className="stack form-anchor" id="new-assignment">
+        <aside className="stack form-anchor" id="new-assignment" tabIndex={-1}>
           <AssignmentForm action={createAssignment} students={(students ?? []) as Profile[]} />
 
-          <div className="stack">
+          <div className="stack roster">
             <h3>Ученики</h3>
             {students?.length ? (
-              <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
+              <ul>
                 {(students as Profile[]).map((s) => (
                   <li key={s.id}>
                     <Link href={`/teacher/students/${s.id}`}>{displayName(s)}</Link>

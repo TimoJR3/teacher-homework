@@ -1,3 +1,4 @@
+import { seedExamples } from "./examples.mjs";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import postgres from "postgres";
@@ -78,23 +79,35 @@ export async function provision({connection,api,binding,secret,anon,accounts,loc
       account.id=data.user.id;
     }
     await sql.begin(async db=>{
-      for(const [a,b] of [["teacher","student"],["otherTeacher","otherStudent"]]) {
+      for(const [a,b] of [["teacher","student"],["teacher","secondStudent"],["otherTeacher","otherStudent"]]) {
         if(!accounts[a])continue;
         const t=accounts[a].id, s=accounts[b].id;
         await db`update public.profiles set role='teacher' where id=${t} and role<>'teacher'`;
         await db`insert into demo_private.roster(teacher_id,student_id) values(${t},${s}) on conflict do nothing`;
       }
     });
+    const inserted = await seedExamples(sql, accounts);
     // The smoke checks use ordinary password login and policies, never the admin session.
-    for(const role of ["teacher","student"]) {
+    for(const role of ["teacher","student","secondStudent"]) {
       const {email,password,id}=accounts[role];
       const user=createClient(api,anon,{auth:{persistSession:false,autoRefreshToken:false}});
       const login=await user.auth.signInWithPassword({email,password});
       requireCheck(!login.error && login.data.user?.id===id,"Fixture sign-in failed "+(login.error?.code||""));
       const me=await user.from("profiles").select("role").eq("id",id).single();
-      requireCheck(me.data?.role===role,"Fixture read failed "+(me.error?.code||""));
+      requireCheck(me.data?.role===(role==="teacher"?"teacher":"student"),"Fixture read failed "+(me.error?.code||""));
       const rows=await user.from("profiles").select("id").eq("role","student");
-      requireCheck(rows.data?.length===1 && rows.data[0].id===accounts.student.id,"Unexpected roster");
+      const expected=role==="teacher"?[accounts.student.id,accounts.secondStudent.id]:[id];
+      requireCheck(rows.data?.length===expected.length && expected.every(x=>rows.data.some(r=>r.id===x)),"Unexpected roster");
+      if (inserted) {
+        const ids=inserted.filter(x=>role==="teacher" || x.pupil===id).map(x=>x.assignment);
+        const tasks=await user.from("assignments").select("id").in("id",inserted.map(x=>x.assignment));
+        requireCheck(tasks.data?.length===ids.length && tasks.data.every(x=>ids.includes(x.id)),"Fixture assignments");
+        const subs=await user.from("submissions").select("id,status").in("assignment_id",ids);
+        const expectedStatus=role==="teacher" ? "accepted,fixed,returned,submitted,submitted"
+          : role==="student" ? "accepted,fixed,returned,submitted" : "submitted";
+        requireCheck(subs.data?.map(x=>x.status).sort().join()===expectedStatus,"Fixture submission visibility");
+        console.log("PASS examples",role,ids.length,"assignments",subs.data.length,"answers");
+      }
       const topics=await user.from("topics").select("id").eq("name","Present Simple");
       requireCheck(topics.data?.length===1,"Topic unavailable");
       await user.auth.signOut({scope:"local"});
