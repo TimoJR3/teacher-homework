@@ -26,5 +26,5 @@ jobs:
         with:
           version: latest
       - run: npm install --prefix demo --no-audit --no-fund
-      - run: demo/node_modules/.bin/playwright install --with-deps chromium
+      - run: demo/node_modules/.bin/playwright install --only-shell chromium
       - run: node demo/run.mjs --test

@@ -25,6 +25,12 @@ export async function check({url,api,anon,accounts}) {
     await page.goto(url+"/");
     await expect(page).toHaveURL(url+"/login");
     await layout(page);
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#login-email")).toBeFocused();
+    if(width===320) {
+      expect(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+      expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==="running").length)).toBe(0);
+    }
     await page.locator("#login-email").fill(accounts[who].email);
     await page.locator("#login-password").fill(accounts[who].password);
     await button(page,"Войти").click();
@@ -70,11 +76,12 @@ export async function check({url,api,anon,accounts}) {
     await t.locator("#title-new").fill(title);
     await t.locator("#description-new").fill("Write two sentences in the present simple.");
     await button(t,"Создать").click();
-    await expect(t.getByRole("alert")).toContainText("Выберите ученика");
+    await expect(t.locator(".banner[role=alert]")).toContainText("Выберите ученика");
     await t.locator("#title-new").fill(title);
     await t.locator("#description-new").fill("Write two sentences in the present simple.");
     await t.locator('input[name=student_ids][value="'+accounts.student.id+'"]').check();
     await button(t,"Создать").click();
+    await expect(t.locator(".banner")).toHaveCount(0);
     await t.waitForURL(/\/teacher\/assignments\/[0-9a-f-]+$/);
     const aid=t.url().split("/").pop();
     await s.reload();
@@ -128,6 +135,10 @@ export async function check({url,api,anon,accounts}) {
     await expect(s.locator(".revision-card")).toContainText("likes");
     await expect(s.locator("main")).not.toContainText("went");
     await layout(s);
+    await s.setViewportSize({width:320,height:720});
+    await layout(s);
+    await t.setViewportSize({width:390,height:844});
+    await layout(t);
     const stranger=await login("otherStudent",320), outsider=await login("otherTeacher",1024);
     for(const [page,path] of [[stranger,"/student/assignments/"+aid],[outsider,"/teacher/assignments/"+aid],[outsider,"/teacher/submissions/"+sid]]){
       const response=await page.goto(url+path);
@@ -140,5 +151,11 @@ export async function check({url,api,anon,accounts}) {
     await hidden("otherTeacher",aid,sid);
     expect(errors).toEqual([]);
     console.log("PASS Chromium: four contexts, named recipient, second occurrence, correction, topic, approval, reload, RLS, layout");
+  } catch (error) {
+    for (const context of browser.contexts()) for (const page of context.pages()) {
+      const notice = await page.locator(".banner, .upload-error").allTextContents().catch(()=>[]);
+      console.log("Screen",new URL(page.url()).pathname,notice.map(s=>s.slice(0,220)));
+    }
+    throw error;
   } finally { await browser.close(); }
 }
